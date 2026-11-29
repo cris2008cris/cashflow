@@ -95,3 +95,4 @@ Servicios disponibles:
   ```powershell
   .\scripts\restore.ps1 -BackupFilePath .\backups\finempire_backup_YYYYMMDD_HHMMSS.db
   ```
+# cashflow
