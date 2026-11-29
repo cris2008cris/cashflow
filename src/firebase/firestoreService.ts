@@ -4,6 +4,7 @@ import {
   doc,
   setDoc,
   updateDoc,
+  deleteDoc,
 } from 'firebase/firestore';
 import { db } from './config';
 import * as Seed from './seed-data';
@@ -156,6 +157,23 @@ export async function updateItem<T extends { id: string }>(collName: string, sta
   return null;
 }
 
+// Generic helper to delete item
+export async function deleteItem(collName: string, stateKey: keyof typeof state, id: string): Promise<boolean> {
+  const list = state[stateKey] as any[];
+  const idx = list.findIndex((x) => x.id === id);
+  if (idx !== -1) {
+    list.splice(idx, 1);
+    setLocal(stateKey, list);
+    try {
+      await deleteDoc(doc(db, collName, id));
+    } catch (err) {
+      console.warn(`Firestore delete note for ${collName}:`, err);
+    }
+    return true;
+  }
+  return false;
+}
+
 export const firestoreService = {
   getState: () => state,
   getExchangeRates: (): Promise<ExchangeRate[]> => getCollectionItems<ExchangeRate>('exchangeRates', 'exchangeRates'),
@@ -163,7 +181,19 @@ export const firestoreService = {
   getAccounts: (): Promise<FinancialAccount[]> => getCollectionItems<FinancialAccount>('accounts', 'accounts'),
   getIncomeSources: (): Promise<IncomeSource[]> => getCollectionItems<IncomeSource>('incomeSources', 'incomeSources'),
   getExpenseCategories: (): Promise<ExpenseCategory[]> => getCollectionItems<ExpenseCategory>('expenseCategories', 'expenseCategories'),
-  getProducts: (): Promise<any[]> => getCollectionItems<any>('products', 'products'),
+  getProducts: (): Promise<any[]> => {
+    // If local list is missing items from expanded seed, auto-merge
+    const currentList = state.products as any[];
+    if (currentList.length < Seed.initialProducts.length) {
+      const existingIds = new Set(currentList.map((p) => p.id));
+      const missing = Seed.initialProducts.filter((p) => !existingIds.has(p.id));
+      if (missing.length > 0) {
+        state.products = [...currentList, ...missing];
+        setLocal('products', state.products);
+      }
+    }
+    return getCollectionItems<any>('products', 'products');
+  },
   getDebts: (): Promise<any[]> => getCollectionItems<any>('debts', 'debts'),
   getAssets: (): Promise<Asset[]> => getCollectionItems<Asset>('assets', 'assets'),
   getGoals: (): Promise<FinancialGoal[]> => getCollectionItems<FinancialGoal>('goals', 'goals'),
@@ -173,10 +203,25 @@ export const firestoreService = {
 
   addExchangeRate: (data: any) => addItem('exchangeRates', 'exchangeRates', data),
   addBusiness: (data: any) => addItem('businesses', 'businesses', data),
+  updateBusiness: (id: string, updates: any) => updateItem('businesses', 'businesses', id, updates),
+  deleteBusiness: (id: string) => deleteItem('businesses', 'businesses', id),
+
   addAccount: (data: any) => addItem('accounts', 'accounts', data),
+  updateAccount: (id: string, updates: any) => updateItem('accounts', 'accounts', id, updates),
+  deleteAccount: (id: string) => deleteItem('accounts', 'accounts', id),
+
   addTransaction: (data: any) => addItem('transactions', 'transactions', data),
+  updateTransaction: (id: string, updates: any) => updateItem('transactions', 'transactions', id, updates),
+  deleteTransaction: (id: string) => deleteItem('transactions', 'transactions', id),
+
   addProduct: (data: any) => addItem('products', 'products', data),
+  updateProduct: (id: string, updates: any) => updateItem('products', 'products', id, updates),
+  deleteProduct: (id: string) => deleteItem('products', 'products', id),
+
   addDebt: (data: any) => addItem('debts', 'debts', data),
+  updateDebt: (id: string, updates: any) => updateItem('debts', 'debts', id, updates),
+  deleteDebt: (id: string) => deleteItem('debts', 'debts', id),
+
   addAsset: (data: any) => addItem('assets', 'assets', data),
   addGoal: (data: any) => addItem('goals', 'goals', data),
   addMarketResearch: (data: any) => addItem('marketResearch', 'marketResearch', data),

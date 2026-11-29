@@ -244,6 +244,33 @@ export async function createProduct(data: any): Promise<Product> {
   });
 }
 
+export async function updateProduct(id: string, data: any): Promise<Product | null> {
+  const updates: any = { ...data };
+  if ('purchasePrice' in data) updates.purchasePrice = Number(data.purchasePrice || 0);
+  if ('retailPrice' in data) updates.retailPrice = Number(data.retailPrice || 0);
+  if ('stock' in data) updates.stock = Number(data.stock || 0);
+  if ('minStock' in data) updates.minStock = Number(data.minStock || 0);
+  if ('maxStock' in data) updates.maxStock = Number(data.maxStock || 0);
+  if ('estDailySales' in data) updates.estDailySales = Number(data.estDailySales || 1);
+  if ('transportCost' in data) updates.transportCost = Number(data.transportCost || 0);
+  if ('importTax' in data) updates.importTax = Number(data.importTax || 0);
+  if ('packagingCost' in data) updates.packagingCost = Number(data.packagingCost || 0);
+  if ('otherCosts' in data) updates.otherCosts = Number(data.otherCosts || 0);
+  return firestoreService.updateProduct(id, updates) as any;
+}
+
+export async function deleteProduct(id: string): Promise<boolean> {
+  return firestoreService.deleteProduct(id);
+}
+
+export async function updateBusiness(id: string, data: any): Promise<Business | null> {
+  return firestoreService.updateBusiness(id, data) as any;
+}
+
+export async function deleteBusiness(id: string): Promise<boolean> {
+  return firestoreService.deleteBusiness(id);
+}
+
 export async function simulateProductCalc(data: any) {
   const {
     purchasePrice,
