@@ -1,15 +1,15 @@
 # FinEmpire 360 — Sistema Integral de Inteligencia Financiera y Empresarial
 
-FinEmpire 360 es una plataforma profesional full-stack diseñada como centro de mando financiero para la administración consolidada de la economía personal, negocios ilimitados, evaluación de proyectos, simulaciones dinámicas y proyección patrimonial a largo plazo.
+FinEmpire 360 es una aplicación web profesional de arquitectura pura **React + Firebase**, diseñada como centro de mando financiero para la administración consolidada de la economía personal, negocios ilimitados, evaluación de proyectos, simulaciones dinámicas y proyección patrimonial a largo plazo.
 
 ---
 
 ## 🚀 Stack Tecnológico
 
-- **Frontend**: React 18, TypeScript (modo estricto), Vite, Tailwind CSS, Lucide React, Recharts, TanStack Query, React Hook Form, Zod, XLSX.
-- **Backend**: Node.js 22, Express REST API modular, Prisma ORM, Decimal.js (precisión decimal sin errores de punto flotante), JWT, Bcryptjs.
-- **Base de Datos**: PostgreSQL 16 (producción con Docker) / SQLite con Prisma Client (desarrollo local zero-friction).
-- **Configuración Regional**: Nicaragua (NIO C$ / USD $, Tipo de cambio C$36.6243 con historial editable, America/Managua, DD/MM/YYYY).
+- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, Lucide React, Recharts, Decimal.js, XLSX.
+- **Base de Datos & Cloud**: Google Firebase (Firestore, Auth, Analytics). Proyecto: `cashflow-e57bf`.
+- **Motor Financiero**: Funciones puras con precisión decimal exacta (`Decimal.js`) para VPN, TIR, Payback, amortizaciones francesas/alemanas, bola de nieve/avalancha y métricas SaaS.
+- **Configuración Regional**: Nicaragua (NIO C$ / USD $, Tipo de cambio referencial C$36.6243 con historial editable, America/Managua).
 
 ---
 
@@ -42,57 +42,32 @@ FinEmpire 360 es una plataforma profesional full-stack diseñada como centro de 
 
 ## 🛠️ Instrucciones de Instalación y Ejecución
 
-### Desarrollo Local (Zero-Config)
+### Desarrollo Local
 
-#### 1. Iniciar el Backend API
 ```powershell
-cd backend
+# 1. Instalar dependencias
 npm install
-npx prisma generate
-npx prisma db push
-npx tsx src/seed.ts
+
+# 2. Iniciar servidor de desarrollo Vite
 npm run dev
-# El backend correrá en http://localhost:4000
 ```
 
-#### 2. Iniciar el Frontend React
+La aplicación abrirá instantáneamente en `http://localhost:5173`.
+
+### Compilación para Producción
+
 ```powershell
-cd frontend
-npm install
-npm run dev
-# El frontend correrá en http://localhost:5173
+npm run build
 ```
 
-### Ejecución de Pruebas Automatizadas (Sección 27)
-```powershell
-cd backend
-npm test
-```
-*Incluye la verificación del Caso de Prueba Obligatorio: Producto con costo C$100, precio C$150, 100 u/mes, gastos fijos C$2,000 → Facturación C$15,000, Margen Bruto 33.3333%, Recargo 50%, Punto de Equilibrio 40 unidades.*
+Genera la carpeta `dist/` lista para ser desplegada en cualquier plataforma estática (Netlify, Render Static Site, Vercel, Firebase Hosting, GitHub Pages).
 
 ---
 
-## 🐳 Despliegue con Docker y Docker Compose
+## ☁️ Despliegue en Netlify / Render Static Site
 
-Para desplegar la infraestructura completa con PostgreSQL 16:
-```bash
-docker compose up --build -d
-```
-Servicios disponibles:
-- **Frontend Nginx / Web**: `http://localhost:80` o `http://localhost:5173`
-- **Backend API REST**: `http://localhost:4000`
-- **PostgreSQL**: `localhost:5432`
-
----
-
-## 💾 Respaldo y Restauración de Base de Datos
-
-- **Generar respaldo**:
-  ```powershell
-  .\scripts\backup.ps1
-  ```
-- **Restaurar respaldo**:
-  ```powershell
-  .\scripts\restore.ps1 -BackupFilePath .\backups\finempire_backup_YYYYMMDD_HHMMSS.db
-  ```
-# cashflow
+1. Conectar tu repositorio GitHub: `https://github.com/cris2008cris/cashflow`
+2. Configuración de Build:
+   - **Build Command**: `npm run build`
+   - **Publish Directory / Static Publish Path**: `dist`
+3. ¡Listo! El archivo `public/_redirects` y `netlify.toml` ya están configurados para enrutar todas las peticiones a `/index.html`.
