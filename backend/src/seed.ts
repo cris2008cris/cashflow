@@ -4,6 +4,12 @@ import bcrypt from 'bcryptjs';
 async function main() {
   console.log('🌱 Sembrando datos iniciales de FinEmpire 360 (Nicaragua)...');
 
+  const existingUsers = await prisma.user.count();
+  if (existingUsers > 0) {
+    console.log('ℹ️ Base de datos ya inicializada con datos previos. Omitiendo seed para preservar registros.');
+    return;
+  }
+
   // Limpiar datos previos si existen
   await prisma.goalContribution.deleteMany();
   await prisma.financialGoal.deleteMany();
