@@ -1,20 +1,51 @@
 import React, { useEffect, useState } from 'react';
 import { useFinancial } from '../context/FinancialContext';
-import { fetchPersonalFinance } from '../api';
+import { fetchPersonalFinance, updateIncomeSource, updateExpenseCategory } from '../api';
 import { IncomeSource, ExpenseCategory } from '../types';
-import { Wallet, Plus, TrendingUp, AlertTriangle, CheckCircle, ShieldCheck, PieChart, Layers } from 'lucide-react';
+import { Wallet, Plus, TrendingUp, AlertTriangle, CheckCircle, ShieldCheck, PieChart, Layers, Edit2, Check, X, Sliders } from 'lucide-react';
 
 export const PersonalFinanceView: React.FC = () => {
-  const { formatMoney } = useFinancial();
+  const { formatMoney, setIsAmountsEditorOpen } = useFinancial();
   const [data, setData] = useState<{ incomeSources: IncomeSource[]; expenseCategories: ExpenseCategory[] } | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  // Quick edit states
+  const [editingIncomeId, setEditingIncomeId] = useState<string | null>(null);
+  const [editIncomeAmount, setEditIncomeAmount] = useState<number>(0);
+
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
+  const [editCategoryBudget, setEditCategoryBudget] = useState<number>(0);
+
+  const loadData = () => {
     fetchPersonalFinance().then((res) => {
       setData(res);
       setLoading(false);
     });
+  };
+
+  useEffect(() => {
+    loadData();
   }, []);
+
+  const handleSaveIncome = async (id: string) => {
+    try {
+      await updateIncomeSource(id, { amount: editIncomeAmount });
+      setEditingIncomeId(null);
+      loadData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleSaveCategoryBudget = async (id: string) => {
+    try {
+      await updateExpenseCategory(id, { monthlyBudget: editCategoryBudget });
+      setEditingCategoryId(null);
+      loadData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   if (loading || !data) {
     return <div className="text-center py-12 text-slate-400">Cargando módulo de finanzas personales...</div>;
@@ -35,6 +66,14 @@ export const PersonalFinanceView: React.FC = () => {
             Administración estricta de ingresos personales (Alcaldía, Universidad) y presupuestos por categorías sin incluir ingresos de terceros.
           </p>
         </div>
+
+        <button
+          onClick={() => setIsAmountsEditorOpen(true)}
+          className="flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3.5 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 hover:border-cyan-400 transition"
+        >
+          <Sliders size={14} className="text-cyan-400" />
+          <span>Ajustar Cifras Personales</span>
+        </button>
       </div>
 
       {/* Summary KPI Strip */}
@@ -73,26 +112,67 @@ export const PersonalFinanceView: React.FC = () => {
           </div>
 
           <div className="space-y-3">
-            {data.incomeSources.map((src) => (
-              <div
-                key={src.id}
-                className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 p-4 hover:border-slate-700 transition"
-              >
-                <div>
-                  <h3 className="font-bold text-white text-sm">{src.name}</h3>
-                  <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-400">
-                    <span className="rounded bg-slate-800 px-1.5 py-0.5">{src.frequency}</span>
-                    <span>{src.type}</span>
+            {data.incomeSources.map((src) => {
+              const isEditing = editingIncomeId === src.id;
+              return (
+                <div
+                  key={src.id}
+                  className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 hover:border-slate-700 transition space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-bold text-white text-sm">{src.name}</h3>
+                      <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400">
+                        <span className="rounded bg-slate-800 px-1.5 py-0.5">{src.frequency}</span>
+                        <span>{src.type}</span>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setEditingIncomeId(src.id);
+                        setEditIncomeAmount(src.amount);
+                      }}
+                      className="p-1 rounded bg-slate-800 text-slate-400 hover:text-emerald-400 hover:bg-slate-700 transition"
+                      title="Editar monto de sueldo o ingreso"
+                    >
+                      <Edit2 size={12} />
+                    </button>
                   </div>
+
+                  {isEditing ? (
+                    <div className="flex items-center gap-2 pt-1 border-t border-slate-800">
+                      <input
+                        type="number"
+                        value={editIncomeAmount}
+                        onChange={(e) => setEditIncomeAmount(Number(e.target.value))}
+                        className="w-full rounded-lg border border-emerald-500 bg-slate-950 px-2 py-1 text-sm font-black text-emerald-400 focus:outline-none"
+                      />
+                      <button
+                        onClick={() => handleSaveIncome(src.id)}
+                        className="p-1.5 rounded-lg bg-emerald-500 text-black font-bold"
+                        title="Guardar ingreso"
+                      >
+                        <Check size={14} />
+                      </button>
+                      <button
+                        onClick={() => setEditingIncomeId(null)}
+                        className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"
+                        title="Cancelar"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex items-baseline justify-between pt-1 border-t border-slate-800/80">
+                      <span className="text-[10px] text-emerald-500 font-medium">Recurrente</span>
+                      <p className="text-base font-black text-emerald-400">
+                        {formatMoney(src.amount, src.currency as any)}
+                      </p>
+                    </div>
+                  )}
                 </div>
-                <div className="text-right">
-                  <p className="text-base font-black text-emerald-400">
-                    {formatMoney(src.amount, src.currency as any)}
-                  </p>
-                  <span className="text-[10px] text-emerald-500 font-medium">Recurrente</span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -117,45 +197,74 @@ export const PersonalFinanceView: React.FC = () => {
                   <th className="py-2.5 px-3 text-right">Presupuesto</th>
                   <th className="py-2.5 px-3 text-right">Ejecutado</th>
                   <th className="py-2.5 px-3 text-right">Disponible</th>
-                  <th className="py-2.5 px-3 text-center">Consumo %</th>
+                  <th className="py-2.5 px-3 text-center">Acción</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
-                {data.expenseCategories.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-800/40 transition">
-                    <td className="py-2.5 px-3 font-semibold text-white flex items-center gap-2">
-                      <div className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color || '#10B981' }} />
-                      <span>{c.name}</span>
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-400">
-                      <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${c.isEssential ? 'bg-amber-500/10 text-amber-400' : 'bg-slate-800 text-slate-300'}`}>
-                        {c.isEssential ? 'Esencial' : 'Discrecional'}
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-medium text-slate-300">
-                      {formatMoney(c.monthlyBudget)}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-white">
-                      {formatMoney(c.spent || 0)}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-emerald-400">
-                      {formatMoney(c.available || 0)}
-                    </td>
-                    <td className="py-2.5 px-3 text-center">
-                      <div className="flex items-center gap-2 justify-center">
-                        <div className="w-16 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${(c.percentUsed || 0) > 100 ? 'bg-rose-500' : 'bg-emerald-500'}`}
-                            style={{ width: `${Math.min(100, c.percentUsed || 0)}%` }}
-                          />
-                        </div>
-                        <span className="text-[10px] font-bold text-slate-300 w-8 text-right">
-                          {c.percentUsed || 0}%
+                {data.expenseCategories.map((c) => {
+                  const isEditing = editingCategoryId === c.id;
+                  const available = (c.monthlyBudget || 0) - (c.spent || 0);
+
+                  return (
+                    <tr key={c.id} className="hover:bg-slate-800/40 transition">
+                      <td className="py-2.5 px-3 font-semibold text-white flex items-center gap-2">
+                        <div className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color || '#10B981' }} />
+                        <span>{c.name}</span>
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-400">
+                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${c.isEssential ? 'bg-amber-500/10 text-amber-400' : 'bg-slate-800 text-slate-300'}`}>
+                          {c.isEssential ? 'Esencial' : 'Discrecional'}
                         </span>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-medium text-slate-300">
+                        {isEditing ? (
+                          <div className="flex items-center justify-end gap-1">
+                            <input
+                              type="number"
+                              value={editCategoryBudget}
+                              onChange={(e) => setEditCategoryBudget(Number(e.target.value))}
+                              className="w-24 rounded border border-cyan-500 bg-slate-950 px-1.5 py-0.5 text-xs text-right text-white font-bold"
+                            />
+                            <button
+                              onClick={() => handleSaveCategoryBudget(c.id)}
+                              className="p-1 rounded bg-emerald-500 text-black font-bold"
+                              title="Guardar"
+                            >
+                              <Check size={11} />
+                            </button>
+                            <button
+                              onClick={() => setEditingCategoryId(null)}
+                              className="p-1 rounded bg-slate-800 text-slate-400"
+                              title="Cancelar"
+                            >
+                              <X size={11} />
+                            </button>
+                          </div>
+                        ) : (
+                          <span>{formatMoney(c.monthlyBudget)}</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-bold text-white">
+                        {formatMoney(c.spent || 0)}
+                      </td>
+                      <td className={`py-2.5 px-3 text-right font-bold ${available >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        {formatMoney(available)}
+                      </td>
+                      <td className="py-2.5 px-3 text-center">
+                        <button
+                          onClick={() => {
+                            setEditingCategoryId(c.id);
+                            setEditCategoryBudget(c.monthlyBudget || 0);
+                          }}
+                          className="p-1 rounded bg-slate-800 text-slate-400 hover:text-cyan-400 transition"
+                          title="Editar presupuesto"
+                        >
+                          <Edit2 size={12} />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

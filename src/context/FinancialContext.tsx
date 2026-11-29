@@ -18,6 +18,8 @@ interface FinancialContextType {
   setIsNewBusinessModalOpen: (open: boolean) => void;
   isNewTxModalOpen: boolean;
   setIsNewTxModalOpen: (open: boolean) => void;
+  isAmountsEditorOpen: boolean;
+  setIsAmountsEditorOpen: (open: boolean) => void;
 }
 
 const FinancialContext = createContext<FinancialContextType | undefined>(undefined);
@@ -30,6 +32,7 @@ export const FinancialProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [isNewBusinessModalOpen, setIsNewBusinessModalOpen] = useState(false);
   const [isNewTxModalOpen, setIsNewTxModalOpen] = useState(false);
+  const [isAmountsEditorOpen, setIsAmountsEditorOpen] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -81,6 +84,8 @@ export const FinancialProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setIsNewBusinessModalOpen,
         isNewTxModalOpen,
         setIsNewTxModalOpen,
+        isAmountsEditorOpen,
+        setIsAmountsEditorOpen,
       }}
     >
       {children}

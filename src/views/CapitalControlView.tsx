@@ -14,12 +14,13 @@ import {
   TrendingUp,
   PieChart as PieIcon,
   HelpCircle,
-  FileText
+  FileText,
+  Sliders
 } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 
 export const CapitalControlView: React.FC = () => {
-  const { formatMoney, exchangeRate } = useFinancial();
+  const { formatMoney, exchangeRate, isAmountsEditorOpen, setIsAmountsEditorOpen } = useFinancial();
   const [loading, setLoading] = useState(true);
 
   const [accounts, setAccounts] = useState<any[]>([]);
@@ -29,6 +30,7 @@ export const CapitalControlView: React.FC = () => {
   const [dashboardSummary, setDashboardSummary] = useState<any>(null);
 
   useEffect(() => {
+    setLoading(true);
     Promise.all([
       fetchAccounts(),
       fetchDebts(),
@@ -43,7 +45,7 @@ export const CapitalControlView: React.FC = () => {
       setDashboardSummary(dash?.summary || null);
       setLoading(false);
     });
-  }, []);
+  }, [isAmountsEditorOpen]);
 
   if (loading) {
     return (
@@ -138,7 +140,7 @@ export const CapitalControlView: React.FC = () => {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-6 w-6 text-emerald-400" />
@@ -148,6 +150,14 @@ export const CapitalControlView: React.FC = () => {
             Auditoría en tiempo real de cada córdoba: localización de activos, disponibilidad libre, obligaciones comprometidas y liquidez proyectada.
           </p>
         </div>
+
+        <button
+          onClick={() => setIsAmountsEditorOpen(true)}
+          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 border border-emerald-500/40 px-4 py-2 text-xs font-bold text-emerald-300 hover:text-white hover:border-emerald-400 transition-all shadow-md self-start sm:self-auto"
+        >
+          <Sliders className="h-4 w-4 text-emerald-400" />
+          <span>✏️ Ajustar Saldos de Capital</span>
+        </button>
       </div>
 
       {/* Franja de 3 Grandes Respuestas Vitales */}

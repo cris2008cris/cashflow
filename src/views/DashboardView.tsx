@@ -43,7 +43,7 @@ import {
 } from 'recharts';
 
 export const DashboardView: React.FC = () => {
-  const { currency, selectedBusinessId, formatMoney, setIsNewTxModalOpen, setActiveTab } = useFinancial();
+  const { currency, selectedBusinessId, formatMoney, setIsNewTxModalOpen, setActiveTab, isAmountsEditorOpen, setIsAmountsEditorOpen } = useFinancial();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [timeFilter, setTimeFilter] = useState<'1M' | '3M' | '6M' | '1Y' | 'ALL'>('1M');
@@ -59,7 +59,7 @@ export const DashboardView: React.FC = () => {
         console.error(err);
         setLoading(false);
       });
-  }, [selectedBusinessId, currency]);
+  }, [selectedBusinessId, currency, isAmountsEditorOpen]);
 
   if (loading || !data) {
     return (
@@ -109,6 +109,15 @@ export const DashboardView: React.FC = () => {
           </div>
 
           <button
+            onClick={() => setIsAmountsEditorOpen(true)}
+            className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-emerald-500/20 border border-amber-500/40 px-3.5 py-1.5 text-xs font-bold text-amber-300 hover:text-white hover:border-amber-300 transition shadow-sm"
+            title="Ajustar y personalizar todos los saldos y presupuestos"
+          >
+            <Sliders size={14} className="text-amber-400" />
+            <span>✏️ Ajustar Cifras</span>
+          </button>
+
+          <button
             onClick={() => setIsNewTxModalOpen(true)}
             className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-black shadow-lg shadow-emerald-500/20 hover:scale-105 active:scale-95 transition"
           >
@@ -128,6 +137,13 @@ export const DashboardView: React.FC = () => {
           <span className="text-[10px] text-cyan-400 font-semibold">12 Módulos Nuevos</span>
         </div>
         <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+          <button
+            onClick={() => setIsAmountsEditorOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-300 hover:bg-amber-500/20 whitespace-nowrap transition font-bold"
+          >
+            <Sliders size={13} className="text-amber-400" />
+            <span>✏️ Modificar Saldos Globales</span>
+          </button>
           <button
             onClick={() => setActiveTab('capital-control')}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 hover:border-cyan-500 hover:text-cyan-300 whitespace-nowrap transition"

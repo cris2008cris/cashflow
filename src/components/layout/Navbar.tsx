@@ -11,6 +11,7 @@ import {
   Bell,
   ArrowRightLeft,
   ChevronDown,
+  Sliders,
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -24,6 +25,8 @@ export const Navbar: React.FC = () => {
     toggleTheme,
     setIsNewBusinessModalOpen,
     setIsNewTxModalOpen,
+    isAmountsEditorOpen,
+    setIsAmountsEditorOpen,
     setActiveTab,
   } = useFinancial();
 
@@ -92,6 +95,16 @@ export const Navbar: React.FC = () => {
 
       {/* Right side: Actions, Theme & User */}
       <div className="flex items-center gap-3">
+        {/* Botón Editar Montos Reales */}
+        <button
+          onClick={() => setIsAmountsEditorOpen(true)}
+          className="flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500/20 hover:border-cyan-400 whitespace-nowrap shadow-sm shadow-cyan-500/10"
+          title="Editar montos, saldos, sueldos y deudas del sistema"
+        >
+          <Sliders size={14} className="text-cyan-400" />
+          <span>Editar Montos</span>
+        </button>
+
         {/* Sección 7: Botón visible "Nuevo negocio" */}
         <button
           onClick={() => setIsNewBusinessModalOpen(true)}

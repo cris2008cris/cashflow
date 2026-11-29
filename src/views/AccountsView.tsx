@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { useFinancial } from '../context/FinancialContext';
-import { fetchAccounts, transferFunds, createAccount } from '../api';
+import { fetchAccounts, transferFunds, createAccount, updateAccount } from '../api';
 import { FinancialAccount } from '../types';
-import { Landmark, ArrowRightLeft, Plus, CheckCircle, Shield, Wallet, CreditCard, PiggyBank } from 'lucide-react';
+import { Landmark, ArrowRightLeft, Plus, CheckCircle, Shield, Wallet, CreditCard, PiggyBank, Edit2, Check, X, Sliders } from 'lucide-react';
 
 export const AccountsView: React.FC = () => {
-  const { formatMoney } = useFinancial();
+  const { formatMoney, setIsAmountsEditorOpen } = useFinancial();
   const [accounts, setAccounts] = useState<FinancialAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [editingAccountId, setEditingAccountId] = useState<string | null>(null);
+  const [editBalance, setEditBalance] = useState<number>(0);
   const [transferForm, setTransferForm] = useState({
     sourceAccountId: '',
     destinationAccountId: '',
@@ -29,6 +31,17 @@ export const AccountsView: React.FC = () => {
         }));
       }
     });
+  };
+
+  const handleSaveBalance = async (accountId: string) => {
+    try {
+      await updateAccount(accountId, { currentBalance: editBalance });
+      setEditingAccountId(null);
+      loadData();
+      setStatusMsg('Saldo actualizado correctamente en el sistema.');
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   useEffect(() => {
@@ -88,6 +101,14 @@ export const AccountsView: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <button
+            onClick={() => setIsAmountsEditorOpen(true)}
+            className="flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3.5 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 hover:border-cyan-400 transition"
+          >
+            <Sliders size={15} className="text-cyan-400" />
+            <span>Ajustar Todos los Saldos</span>
+          </button>
+
+          <button
             onClick={() => setIsTransferModalOpen(true)}
             className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-4 py-2 text-xs font-bold text-black shadow-lg shadow-emerald-500/20 hover:scale-105 active:scale-95 transition"
           >
@@ -106,33 +127,85 @@ export const AccountsView: React.FC = () => {
 
       {/* Accounts Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {accounts.map((acc) => (
-          <div
-            key={acc.id}
-            className="rounded-2xl border border-slate-800 bg-navy-900 p-5 shadow-lg flex flex-col justify-between hover:border-slate-700 transition"
-          >
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <div className="rounded-xl bg-slate-800/80 p-2.5">{getAccountIcon(acc.type)}</div>
-                <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-300">
-                  {acc.currency}
-                </span>
+        {accounts.map((acc) => {
+          const isEditing = editingAccountId === acc.id;
+          return (
+            <div
+              key={acc.id}
+              className="rounded-2xl border border-slate-800 bg-navy-900 p-5 shadow-lg flex flex-col justify-between hover:border-slate-700 transition"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="rounded-xl bg-slate-800/80 p-2.5">{getAccountIcon(acc.type)}</div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-300">
+                      {acc.currency}
+                    </span>
+                    <button
+                      onClick={() => {
+                        setEditingAccountId(acc.id);
+                        setEditBalance(acc.currentBalance);
+                      }}
+                      className="p-1 rounded bg-slate-800 text-slate-400 hover:text-cyan-300 hover:bg-slate-700 transition"
+                      title="Editar saldo de esta cuenta"
+                    >
+                      <Edit2 size={12} />
+                    </button>
+                  </div>
+                </div>
+                <h3 className="font-bold text-white text-base">{acc.name}</h3>
+                <p className="text-xs text-slate-400 mt-0.5">{acc.institution || 'Custodia Directa'}</p>
+                {acc.accountNumber && (
+                  <p className="text-[11px] text-slate-500 font-mono mt-1">No: {acc.accountNumber}</p>
+                )}
               </div>
-              <h3 className="font-bold text-white text-base">{acc.name}</h3>
-              <p className="text-xs text-slate-400 mt-0.5">{acc.institution || 'Custodia Directa'}</p>
-              {acc.accountNumber && (
-                <p className="text-[11px] text-slate-500 font-mono mt-1">No: {acc.accountNumber}</p>
-              )}
-            </div>
 
-            <div className="mt-6 pt-4 border-t border-slate-800/80 flex items-baseline justify-between">
-              <span className="text-xs text-slate-400">Saldo Disponible:</span>
-              <p className="text-2xl font-black text-emerald-400">
-                {formatMoney(acc.currentBalance, acc.currency as any)}
-              </p>
+              <div className="mt-6 pt-4 border-t border-slate-800/80">
+                <span className="text-xs text-slate-400 block mb-1">Saldo Disponible:</span>
+                {isEditing ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={editBalance}
+                      onChange={(e) => setEditBalance(Number(e.target.value))}
+                      className="w-full rounded-lg border border-cyan-500 bg-slate-950 px-2 py-1 text-sm font-black text-white focus:outline-none"
+                    />
+                    <button
+                      onClick={() => handleSaveBalance(acc.id)}
+                      className="p-1.5 rounded-lg bg-emerald-500 text-black hover:bg-emerald-400 font-bold"
+                      title="Guardar saldo"
+                    >
+                      <Check size={14} />
+                    </button>
+                    <button
+                      onClick={() => setEditingAccountId(null)}
+                      className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"
+                      title="Cancelar"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-baseline justify-between">
+                    <p className="text-2xl font-black text-emerald-400">
+                      {formatMoney(acc.currentBalance, acc.currency as any)}
+                    </p>
+                    <button
+                      onClick={() => {
+                        setEditingAccountId(acc.id);
+                        setEditBalance(acc.currentBalance);
+                      }}
+                      className="text-[11px] text-cyan-400 hover:underline font-semibold"
+                    >
+                      Modificar
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Transfer Modal (Section 6 Requirement: no duplication of P&L) */}

@@ -210,6 +210,14 @@ export const firestoreService = {
   updateAccount: (id: string, updates: any) => updateItem('accounts', 'accounts', id, updates),
   deleteAccount: (id: string) => deleteItem('accounts', 'accounts', id),
 
+  addIncomeSource: (data: any) => addItem('incomeSources', 'incomeSources', data),
+  updateIncomeSource: (id: string, updates: any) => updateItem('incomeSources', 'incomeSources', id, updates),
+  deleteIncomeSource: (id: string) => deleteItem('incomeSources', 'incomeSources', id),
+
+  addExpenseCategory: (data: any) => addItem('expenseCategories', 'expenseCategories', data),
+  updateExpenseCategory: (id: string, updates: any) => updateItem('expenseCategories', 'expenseCategories', id, updates),
+  deleteExpenseCategory: (id: string) => deleteItem('expenseCategories', 'expenseCategories', id),
+
   addTransaction: (data: any) => addItem('transactions', 'transactions', data),
   updateTransaction: (id: string, updates: any) => updateItem('transactions', 'transactions', id, updates),
   deleteTransaction: (id: string) => deleteItem('transactions', 'transactions', id),
@@ -223,7 +231,13 @@ export const firestoreService = {
   deleteDebt: (id: string) => deleteItem('debts', 'debts', id),
 
   addAsset: (data: any) => addItem('assets', 'assets', data),
+  updateAsset: (id: string, updates: any) => updateItem('assets', 'assets', id, updates),
+  deleteAsset: (id: string) => deleteItem('assets', 'assets', id),
+
   addGoal: (data: any) => addItem('goals', 'goals', data),
+  updateGoal: (id: string, updates: any) => updateItem('goals', 'goals', id, updates),
+  deleteGoal: (id: string) => deleteItem('goals', 'goals', id),
+
   addMarketResearch: (data: any) => addItem('marketResearch', 'marketResearch', data),
 
   getMoneyDistribution: async (): Promise<any> => {

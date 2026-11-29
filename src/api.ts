@@ -271,6 +271,58 @@ export async function deleteBusiness(id: string): Promise<boolean> {
   return firestoreService.deleteBusiness(id);
 }
 
+export async function updateAccount(id: string, data: any): Promise<FinancialAccount | null> {
+  const updates: any = { ...data };
+  if ('currentBalance' in data) updates.currentBalance = Number(data.currentBalance || 0);
+  if ('initialBalance' in data) updates.initialBalance = Number(data.initialBalance || 0);
+  return firestoreService.updateAccount(id, updates) as any;
+}
+
+export async function deleteAccount(id: string): Promise<boolean> {
+  return firestoreService.deleteAccount(id);
+}
+
+export async function updateIncomeSource(id: string, data: any): Promise<IncomeSource | null> {
+  const updates: any = { ...data };
+  if ('amount' in data) updates.amount = Number(data.amount || 0);
+  return firestoreService.updateIncomeSource(id, updates) as any;
+}
+
+export async function deleteIncomeSource(id: string): Promise<boolean> {
+  return firestoreService.deleteIncomeSource(id);
+}
+
+export async function updateExpenseCategory(id: string, data: any): Promise<ExpenseCategory | null> {
+  const updates: any = { ...data };
+  if ('monthlyBudget' in data) updates.monthlyBudget = Number(data.monthlyBudget || 0);
+  if ('spent' in data) updates.spent = Number(data.spent || 0);
+  return firestoreService.updateExpenseCategory(id, updates) as any;
+}
+
+export async function updateDebt(id: string, data: any): Promise<Debt | null> {
+  const updates: any = { ...data };
+  if ('currentBalance' in data) updates.currentBalance = Number(data.currentBalance || 0);
+  if ('originalAmount' in data) updates.originalAmount = Number(data.originalAmount || 0);
+  if ('monthlyPayment' in data) updates.monthlyPayment = Number(data.monthlyPayment || 0);
+  if ('interestRate' in data) updates.interestRate = Number(data.interestRate || 0);
+  return firestoreService.updateDebt(id, updates) as any;
+}
+
+export async function deleteDebt(id: string): Promise<boolean> {
+  return firestoreService.deleteDebt(id);
+}
+
+export async function updateAsset(id: string, data: any): Promise<Asset | null> {
+  const updates: any = { ...data };
+  if ('currentEstimatedValue' in data) updates.currentEstimatedValue = Number(data.currentEstimatedValue || 0);
+  if ('acquisitionCost' in data) updates.acquisitionCost = Number(data.acquisitionCost || 0);
+  return firestoreService.updateAsset(id, updates) as any;
+}
+
+export async function deleteAsset(id: string): Promise<boolean> {
+  return firestoreService.deleteAsset(id);
+}
+
 export async function simulateProductCalc(data: any) {
   const {
     purchasePrice,

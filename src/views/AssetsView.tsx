@@ -1,14 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useFinancial } from '../context/FinancialContext';
-import { fetchAssets, createAsset } from '../api';
+import { fetchAssets, createAsset, updateAsset } from '../api';
 import { Asset } from '../types';
-import { Building2, Plus, TrendingUp, Layers, CheckCircle, ShieldCheck } from 'lucide-react';
+import { Building2, Plus, TrendingUp, Layers, CheckCircle, ShieldCheck, Edit2, Check, X, Sliders } from 'lucide-react';
 
 export const AssetsView: React.FC = () => {
-  const { formatMoney } = useFinancial();
+  const { formatMoney, setIsAmountsEditorOpen } = useFinancial();
   const [assets, setAssets] = useState<Asset[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Quick edit state
+  const [editingAssetId, setEditingAssetId] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState<number>(0);
 
   const [form, setForm] = useState({
     name: '',
@@ -30,6 +34,16 @@ export const AssetsView: React.FC = () => {
   useEffect(() => {
     loadData();
   }, []);
+
+  const handleSaveAssetValue = async (id: string) => {
+    try {
+      await updateAsset(id, { currentEstimatedValue: editValue });
+      setEditingAssetId(null);
+      loadData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,13 +75,23 @@ export const AssetsView: React.FC = () => {
           </p>
         </div>
 
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-4 py-2 text-xs font-bold text-black shadow-lg shadow-emerald-500/20 hover:scale-105 active:scale-95 transition"
-        >
-          <Plus size={16} />
-          <span>Registrar Activo Fijo</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsAmountsEditorOpen(true)}
+            className="flex items-center gap-1.5 rounded-xl border border-blue-500/40 bg-blue-500/10 px-3.5 py-2 text-xs font-bold text-blue-300 hover:bg-blue-500/20 hover:border-blue-400 transition"
+          >
+            <Sliders size={14} className="text-blue-400" />
+            <span>Ajustar Activos</span>
+          </button>
+
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-4 py-2 text-xs font-bold text-black shadow-lg shadow-emerald-500/20 hover:scale-105 active:scale-95 transition"
+          >
+            <Plus size={16} />
+            <span>Registrar Activo Fijo</span>
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -95,36 +119,88 @@ export const AssetsView: React.FC = () => {
 
       {/* Assets Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {assets.map((a) => (
-          <div key={a.id} className="rounded-2xl border border-slate-800 bg-navy-900 p-6 shadow-xl flex flex-col justify-between hover:border-slate-700 transition">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-300">
-                  {a.category}
-                </span>
-                <span className="text-xs text-slate-400">{a.currency}</span>
-              </div>
-              <h3 className="text-lg font-bold text-white">{a.name}</h3>
-              <div className="mt-4 space-y-2 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Costo Adquisición:</span>
-                  <span className="text-slate-300 font-medium">{formatMoney(a.acquisitionCost, a.currency as any)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Vida Útil Estimada:</span>
-                  <span className="text-slate-300 font-medium">{a.usefulLifeYears} años</span>
-                </div>
-              </div>
-            </div>
+        {assets.map((a) => {
+          const isEditing = editingAssetId === a.id;
 
-            <div className="mt-6 pt-4 border-t border-slate-800 flex items-baseline justify-between">
-              <span className="text-xs text-slate-400">Valor Estimado Actual:</span>
-              <p className="text-xl font-black text-emerald-400">
-                {formatMoney(a.currentEstimatedValue, a.currency as any)}
-              </p>
+          return (
+            <div key={a.id} className="rounded-2xl border border-slate-800 bg-navy-900 p-6 shadow-xl flex flex-col justify-between hover:border-slate-700 transition">
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-300">
+                    {a.category}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs text-slate-400">{a.currency}</span>
+                    <button
+                      onClick={() => {
+                        setEditingAssetId(a.id);
+                        setEditValue(a.currentEstimatedValue);
+                      }}
+                      className="p-1 rounded bg-slate-800 text-slate-400 hover:text-cyan-400"
+                      title="Editar avalúo del activo"
+                    >
+                      <Edit2 size={12} />
+                    </button>
+                  </div>
+                </div>
+                <h3 className="text-lg font-bold text-white">{a.name}</h3>
+                <div className="mt-4 space-y-2 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Costo Adquisición:</span>
+                    <span className="text-slate-300 font-medium">{formatMoney(a.acquisitionCost, a.currency as any)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Vida Útil Estimada:</span>
+                    <span className="text-slate-300 font-medium">{a.usefulLifeYears} años</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-slate-800">
+                <span className="text-xs text-slate-400 block mb-1">Valor Estimado Actual:</span>
+                {isEditing ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="number"
+                      value={editValue}
+                      onChange={(e) => setEditValue(Number(e.target.value))}
+                      className="w-full rounded-lg border border-blue-500 bg-slate-950 px-2 py-1 text-sm font-black text-blue-400 focus:outline-none"
+                    />
+                    <button
+                      onClick={() => handleSaveAssetValue(a.id)}
+                      className="p-1.5 rounded-lg bg-emerald-500 text-black font-bold"
+                      title="Guardar"
+                    >
+                      <Check size={14} />
+                    </button>
+                    <button
+                      onClick={() => setEditingAssetId(null)}
+                      className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"
+                      title="Cancelar"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-baseline justify-between">
+                    <p className="text-xl font-black text-emerald-400">
+                      {formatMoney(a.currentEstimatedValue, a.currency as any)}
+                    </p>
+                    <button
+                      onClick={() => {
+                        setEditingAssetId(a.id);
+                        setEditValue(a.currentEstimatedValue);
+                      }}
+                      className="text-[11px] text-cyan-400 hover:underline font-semibold"
+                    >
+                      Editar
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

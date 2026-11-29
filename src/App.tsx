@@ -3,6 +3,7 @@ import { FinancialProvider, useFinancial } from './context/FinancialContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { Navbar } from './components/layout/Navbar';
 import { NewTransactionModal } from './components/NewTransactionModal';
+import { QuickAmountsEditorModal } from './components/QuickAmountsEditorModal';
 
 // Existing V2 Views
 import { DashboardView } from './views/DashboardView';
@@ -41,7 +42,7 @@ import { MonteCarloView } from './views/MonteCarloView';
 import { ProductivityView } from './views/ProductivityView';
 
 const MainContent: React.FC = () => {
-  const { activeTab } = useFinancial();
+  const { activeTab, isAmountsEditorOpen, setIsAmountsEditorOpen } = useFinancial();
 
   const renderView = () => {
     switch (activeTab) {
@@ -131,6 +132,10 @@ const MainContent: React.FC = () => {
         </main>
       </div>
       <NewTransactionModal />
+      <QuickAmountsEditorModal
+        isOpen={isAmountsEditorOpen}
+        onClose={() => setIsAmountsEditorOpen(false)}
+      />
     </div>
   );
 };

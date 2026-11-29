@@ -1,15 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { useFinancial } from '../context/FinancialContext';
-import { fetchDebts, createDebt } from '../api';
+import { fetchDebts, createDebt, updateDebt } from '../api';
 import { Debt } from '../types';
-import { CreditCard, Plus, AlertTriangle, ShieldCheck, TrendingDown, DollarSign, Sparkles } from 'lucide-react';
+import { CreditCard, Plus, AlertTriangle, ShieldCheck, TrendingDown, DollarSign, Sparkles, Edit2, Check, X, Sliders } from 'lucide-react';
 
 export const DebtsView: React.FC = () => {
-  const { formatMoney } = useFinancial();
+  const { formatMoney, setIsAmountsEditorOpen } = useFinancial();
   const [debts, setDebts] = useState<Debt[]>([]);
   const [loading, setLoading] = useState(true);
   const [strategy, setStrategy] = useState<'SNOWBALL' | 'AVALANCHE'>('AVALANCHE');
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Quick edit state
+  const [editingDebtId, setEditingDebtId] = useState<string | null>(null);
+  const [editBalance, setEditBalance] = useState<number>(0);
+  const [editPayment, setEditPayment] = useState<number>(0);
+  const [editRate, setEditRate] = useState<number>(0);
 
   const [form, setForm] = useState({
     creditor: '',
@@ -35,6 +41,20 @@ export const DebtsView: React.FC = () => {
   useEffect(() => {
     loadData();
   }, []);
+
+  const handleSaveDebtEdit = async (id: string) => {
+    try {
+      await updateDebt(id, {
+        currentBalance: editBalance,
+        monthlyPayment: editPayment,
+        interestRate: editRate,
+      });
+      setEditingDebtId(null);
+      loadData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,13 +100,23 @@ export const DebtsView: React.FC = () => {
           </p>
         </div>
 
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-4 py-2 text-xs font-bold text-black shadow-lg shadow-emerald-500/20 hover:scale-105 active:scale-95 transition"
-        >
-          <Plus size={16} />
-          <span>Registrar Deuda / Crédito</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsAmountsEditorOpen(true)}
+            className="flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/20 hover:border-rose-400 transition"
+          >
+            <Sliders size={14} className="text-rose-400" />
+            <span>Ajustar Pasivos</span>
+          </button>
+
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-4 py-2 text-xs font-bold text-black shadow-lg shadow-emerald-500/20 hover:scale-105 active:scale-95 transition"
+          >
+            <Plus size={16} />
+            <span>Registrar Deuda / Crédito</span>
+          </button>
+        </div>
       </div>
 
       {/* KPI Cards */}
@@ -161,51 +191,103 @@ export const DebtsView: React.FC = () => {
                 <th className="py-3 px-3 text-right">Cuota Mensual</th>
                 <th className="py-3 px-3 text-right">Intereses Restantes</th>
                 <th className="py-3 px-3 text-center">Meses Estimados</th>
-                <th className="py-3 px-3 text-center">Estado Auditoría</th>
+                <th className="py-3 px-3 text-center">Acción</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
-              {sortedDebts.map((d, idx) => (
-                <tr key={d.id} className="hover:bg-slate-800/40 transition">
-                  <td className="py-3 px-3">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 font-bold text-white text-xs">
-                      #{idx + 1}
-                    </span>
-                  </td>
-                  <td className="py-3 px-3 font-bold text-white">
-                    {d.creditor}
-                    <div className="text-[10px] text-slate-500 font-normal">Original: {formatMoney(d.originalAmount, d.currency as any)}</div>
-                  </td>
-                  <td className="py-3 px-3 text-right font-black text-rose-400">
-                    {formatMoney(d.currentBalance, d.currency as any)}
-                  </td>
-                  <td className="py-3 px-3 text-right font-bold text-amber-400">
-                    {d.interestRate}% anual
-                  </td>
-                  <td className="py-3 px-3 text-right font-semibold text-white">
-                    {formatMoney(d.monthlyPayment, d.currency as any)}
-                  </td>
-                  <td className="py-3 px-3 text-right font-medium text-slate-300">
-                    {d.totalInterestRemaining ? formatMoney(d.totalInterestRemaining, d.currency as any) : 'N/A'}
-                  </td>
-                  <td className="py-3 px-3 text-center font-bold text-cyan-400">
-                    {d.monthsToPayoff || 'N/A'} m
-                  </td>
-                  <td className="py-3 px-3 text-center">
-                    {d.hasNegativeAmortization ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-400">
-                        <AlertTriangle size={11} />
-                        Cuota no cubre interés
+            <tbody className="divide-y divide-slate-800/60 font-medium">
+              {sortedDebts.map((d, idx) => {
+                const isEditing = editingDebtId === d.id;
+
+                return (
+                  <tr key={d.id} className="hover:bg-slate-800/40 transition">
+                    <td className="py-3 px-3">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 font-bold text-white text-xs">
+                        #{idx + 1}
                       </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
-                        <ShieldCheck size={11} />
-                        Amortiza Capital
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="py-3 px-3 font-bold text-white">
+                      {d.creditor}
+                      <div className="text-[10px] text-slate-500 font-normal">Original: {formatMoney(d.originalAmount, d.currency as any)}</div>
+                    </td>
+                    <td className="py-3 px-3 text-right font-black text-rose-400">
+                      {isEditing ? (
+                        <input
+                          type="number"
+                          value={editBalance}
+                          onChange={(e) => setEditBalance(Number(e.target.value))}
+                          className="w-24 rounded border border-rose-500 bg-slate-950 px-2 py-0.5 text-xs text-right text-rose-400 font-bold"
+                        />
+                      ) : (
+                        formatMoney(d.currentBalance, d.currency as any)
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-right font-bold text-amber-400">
+                      {isEditing ? (
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={editRate}
+                          onChange={(e) => setEditRate(Number(e.target.value))}
+                          className="w-16 rounded border border-amber-500 bg-slate-950 px-2 py-0.5 text-xs text-right text-amber-400 font-bold"
+                        />
+                      ) : (
+                        `${d.interestRate}% anual`
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-right font-semibold text-white">
+                      {isEditing ? (
+                        <input
+                          type="number"
+                          value={editPayment}
+                          onChange={(e) => setEditPayment(Number(e.target.value))}
+                          className="w-20 rounded border border-cyan-500 bg-slate-950 px-2 py-0.5 text-xs text-right text-white font-bold"
+                        />
+                      ) : (
+                        formatMoney(d.monthlyPayment, d.currency as any)
+                      )}
+                    </td>
+                    <td className="py-3 px-3 text-right font-medium text-slate-300">
+                      {d.totalInterestRemaining ? formatMoney(d.totalInterestRemaining, d.currency as any) : 'N/A'}
+                    </td>
+                    <td className="py-3 px-3 text-center font-bold text-cyan-400">
+                      {d.monthsToPayoff || 'N/A'} m
+                    </td>
+                    <td className="py-3 px-3 text-center">
+                      {isEditing ? (
+                        <div className="flex items-center justify-center gap-1">
+                          <button
+                            onClick={() => handleSaveDebtEdit(d.id)}
+                            className="p-1 rounded bg-emerald-500 text-black font-bold"
+                            title="Guardar cambios"
+                          >
+                            <Check size={12} />
+                          </button>
+                          <button
+                            onClick={() => setEditingDebtId(null)}
+                            className="p-1 rounded bg-slate-800 text-slate-400 hover:text-white"
+                            title="Cancelar"
+                          >
+                            <X size={12} />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => {
+                            setEditingDebtId(d.id);
+                            setEditBalance(d.currentBalance);
+                            setEditPayment(d.monthlyPayment);
+                            setEditRate(d.interestRate);
+                          }}
+                          className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-cyan-400 transition"
+                          title="Editar deuda"
+                        >
+                          <Edit2 size={12} />
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
