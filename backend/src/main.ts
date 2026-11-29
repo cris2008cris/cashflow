@@ -355,14 +355,14 @@ app.post('/api/income-sources', async (req: Request, res: Response) => {
 
 app.put('/api/income-sources/:id', async (req: Request, res: Response) => {
   const item = await prisma.incomeSource.update({
-    where: { id: req.params.id },
+    where: { id: String(req.params.id) },
     data: req.body,
   });
   res.json(item);
 });
 
 app.delete('/api/income-sources/:id', async (req: Request, res: Response) => {
-  await prisma.incomeSource.delete({ where: { id: req.params.id } });
+  await prisma.incomeSource.delete({ where: { id: String(req.params.id) } });
   res.json({ success: true });
 });
 
@@ -376,14 +376,14 @@ app.post('/api/expense-categories', async (req: Request, res: Response) => {
 
 app.put('/api/expense-categories/:id', async (req: Request, res: Response) => {
   const item = await prisma.expenseCategory.update({
-    where: { id: req.params.id },
+    where: { id: String(req.params.id) },
     data: req.body,
   });
   res.json(item);
 });
 
 app.delete('/api/expense-categories/:id', async (req: Request, res: Response) => {
-  await prisma.expenseCategory.delete({ where: { id: req.params.id } });
+  await prisma.expenseCategory.delete({ where: { id: String(req.params.id) } });
   res.json({ success: true });
 });
 
@@ -412,14 +412,14 @@ app.post('/api/accounts', async (req: Request, res: Response) => {
 
 app.put('/api/accounts/:id', async (req: Request, res: Response) => {
   const account = await prisma.financialAccount.update({
-    where: { id: req.params.id },
+    where: { id: String(req.params.id) },
     data: req.body,
   });
   res.json(account);
 });
 
 app.delete('/api/accounts/:id', async (req: Request, res: Response) => {
-  await prisma.financialAccount.delete({ where: { id: req.params.id } });
+  await prisma.financialAccount.delete({ where: { id: String(req.params.id) } });
   res.json({ success: true });
 });
 
@@ -557,14 +557,14 @@ app.post('/api/businesses', async (req: Request, res: Response) => {
 
 app.put('/api/businesses/:id', async (req: Request, res: Response) => {
   const business = await prisma.business.update({
-    where: { id: req.params.id },
+    where: { id: String(req.params.id) },
     data: req.body,
   });
   res.json(business);
 });
 
 app.delete('/api/businesses/:id', async (req: Request, res: Response) => {
-  await prisma.business.delete({ where: { id: req.params.id } });
+  await prisma.business.delete({ where: { id: String(req.params.id) } });
   res.json({ success: true });
 });
 
@@ -614,14 +614,14 @@ app.post('/api/products', async (req: Request, res: Response) => {
 
 app.put('/api/products/:id', async (req: Request, res: Response) => {
   const product = await prisma.product.update({
-    where: { id: req.params.id },
+    where: { id: String(req.params.id) },
     data: req.body,
   });
   res.json(product);
 });
 
 app.delete('/api/products/:id', async (req: Request, res: Response) => {
-  await prisma.product.delete({ where: { id: req.params.id } });
+  await prisma.product.delete({ where: { id: String(req.params.id) } });
   res.json({ success: true });
 });
 
@@ -735,7 +735,7 @@ app.post('/api/debts', async (req: Request, res: Response) => {
 });
 
 app.delete('/api/debts/:id', async (req: Request, res: Response) => {
-  await prisma.debt.delete({ where: { id: req.params.id } });
+  await prisma.debt.delete({ where: { id: String(req.params.id) } });
   res.json({ success: true });
 });
 
@@ -758,7 +758,7 @@ app.post('/api/assets', async (req: Request, res: Response) => {
 });
 
 app.delete('/api/assets/:id', async (req: Request, res: Response) => {
-  await prisma.asset.delete({ where: { id: req.params.id } });
+  await prisma.asset.delete({ where: { id: String(req.params.id) } });
   res.json({ success: true });
 });
 
