@@ -1,0 +1,11 @@
+{
+  "name": "finempire-360-root",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FinEmpire 360 - Despliegue Unificado",
+  "scripts": {
+    "postinstall": "node scripts/prepare-prisma.js && cd backend && npm install && npx prisma generate && cd ../frontend && npm install",
+    "build": "cd frontend && npm run build && cd ../backend && npm run build",
+    "start": "cd backend && node dist/main.js"
+  }
+}
