@@ -48,6 +48,7 @@ import {
   Cell,
   Legend
 } from 'recharts';
+import { NumericInput } from '../components/ui/NumericInput';
 
 interface BusinessClient {
   id: string;
@@ -1059,55 +1060,55 @@ export const ProductsView: React.FC = () => {
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
                 <div>
                   <label className="text-slate-400 block mb-1">Alquiler Local:</label>
-                  <input
-                    type="number"
+                  <NumericInput
                     value={simulation.costs.rent}
-                    onChange={(e) => handleCostChange(selectedBusinessId, 'rent', Number(e.target.value))}
+                    onChangeValue={(val) => handleCostChange(selectedBusinessId, 'rent', val)}
+                    placeholder="0.00"
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white font-bold text-center focus:border-cyan-500 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="text-slate-400 block mb-1">Nómina / Ayudante:</label>
-                  <input
-                    type="number"
+                  <NumericInput
                     value={simulation.costs.payroll}
-                    onChange={(e) => handleCostChange(selectedBusinessId, 'payroll', Number(e.target.value))}
+                    onChangeValue={(val) => handleCostChange(selectedBusinessId, 'payroll', val)}
+                    placeholder="0.00"
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white font-bold text-center focus:border-cyan-500 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="text-slate-400 block mb-1">Energía / Agua:</label>
-                  <input
-                    type="number"
+                  <NumericInput
                     value={simulation.costs.utilities}
-                    onChange={(e) => handleCostChange(selectedBusinessId, 'utilities', Number(e.target.value))}
+                    onChangeValue={(val) => handleCostChange(selectedBusinessId, 'utilities', val)}
+                    placeholder="0.00"
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white font-bold text-center focus:border-cyan-500 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="text-slate-400 block mb-1">Cloud / Servidores:</label>
-                  <input
-                    type="number"
+                  <NumericInput
                     value={simulation.costs.cloud}
-                    onChange={(e) => handleCostChange(selectedBusinessId, 'cloud', Number(e.target.value))}
+                    onChangeValue={(val) => handleCostChange(selectedBusinessId, 'cloud', val)}
+                    placeholder="0.00"
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white font-bold text-center focus:border-cyan-500 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="text-slate-400 block mb-1">Marketing / Pauta:</label>
-                  <input
-                    type="number"
+                  <NumericInput
                     value={simulation.costs.marketing}
-                    onChange={(e) => handleCostChange(selectedBusinessId, 'marketing', Number(e.target.value))}
+                    onChangeValue={(val) => handleCostChange(selectedBusinessId, 'marketing', val)}
+                    placeholder="0.00"
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white font-bold text-center focus:border-cyan-500 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="text-slate-400 block mb-1">Otros Imprevistos:</label>
-                  <input
-                    type="number"
+                  <NumericInput
                     value={simulation.costs.other}
-                    onChange={(e) => handleCostChange(selectedBusinessId, 'other', Number(e.target.value))}
+                    onChangeValue={(val) => handleCostChange(selectedBusinessId, 'other', val)}
+                    placeholder="0.00"
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white font-bold text-center focus:border-cyan-500 focus:outline-none"
                   />
                 </div>
@@ -1534,43 +1535,37 @@ export const ProductsView: React.FC = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
                     <label className="text-slate-400 block mb-1">Precio Compra:</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      required
+                    <NumericInput
                       value={productForm.purchasePrice}
-                      onChange={(e) => setProductForm({ ...productForm, purchasePrice: Number(e.target.value) })}
+                      onChangeValue={(val) => setProductForm({ ...productForm, purchasePrice: val })}
+                      placeholder="0.00"
                       className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white font-bold text-center"
                     />
                   </div>
                   <div>
                     <label className="text-slate-400 block mb-1">Flete / Transporte:</label>
-                    <input
-                      type="number"
-                      step="0.01"
+                    <NumericInput
                       value={productForm.transportCost}
-                      onChange={(e) => setProductForm({ ...productForm, transportCost: Number(e.target.value) })}
+                      onChangeValue={(val) => setProductForm({ ...productForm, transportCost: val })}
+                      placeholder="0.00"
                       className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white font-bold text-center"
                     />
                   </div>
                   <div>
                     <label className="text-emerald-400 block mb-1 font-bold">Precio Venta:</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      required
+                    <NumericInput
                       value={productForm.retailPrice}
-                      onChange={(e) => setProductForm({ ...productForm, retailPrice: Number(e.target.value) })}
+                      onChangeValue={(val) => setProductForm({ ...productForm, retailPrice: val })}
+                      placeholder="0.00"
                       className="w-full rounded-lg border border-emerald-500/50 bg-slate-900 px-2 py-1.5 text-emerald-400 font-black text-center"
                     />
                   </div>
                   <div>
                     <label className="text-slate-400 block mb-1">Precio Mayorista:</label>
-                    <input
-                      type="number"
-                      step="0.01"
+                    <NumericInput
                       value={productForm.wholesalePrice}
-                      onChange={(e) => setProductForm({ ...productForm, wholesalePrice: Number(e.target.value) })}
+                      onChangeValue={(val) => setProductForm({ ...productForm, wholesalePrice: val })}
+                      placeholder="0.00"
                       className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white font-bold text-center"
                     />
                   </div>
@@ -1585,38 +1580,38 @@ export const ProductsView: React.FC = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
                     <label className="text-slate-400 block mb-1">Stock Actual:</label>
-                    <input
-                      type="number"
+                    <NumericInput
                       value={productForm.stock}
-                      onChange={(e) => setProductForm({ ...productForm, stock: Number(e.target.value) })}
+                      onChangeValue={(val) => setProductForm({ ...productForm, stock: val })}
+                      placeholder="0"
                       className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white font-bold text-center"
                     />
                   </div>
                   <div>
                     <label className="text-slate-400 block mb-1">Stock Mínimo:</label>
-                    <input
-                      type="number"
+                    <NumericInput
                       value={productForm.minStock}
-                      onChange={(e) => setProductForm({ ...productForm, minStock: Number(e.target.value) })}
+                      onChangeValue={(val) => setProductForm({ ...productForm, minStock: val })}
+                      placeholder="0"
                       className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white font-bold text-center"
                     />
                   </div>
                   <div>
                     <label className="text-slate-400 block mb-1">Stock Máximo:</label>
-                    <input
-                      type="number"
+                    <NumericInput
                       value={productForm.maxStock}
-                      onChange={(e) => setProductForm({ ...productForm, maxStock: Number(e.target.value) })}
+                      onChangeValue={(val) => setProductForm({ ...productForm, maxStock: val })}
+                      placeholder="0"
                       className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white font-bold text-center"
                     />
                   </div>
                   <div>
                     <label className="text-cyan-400 block mb-1 font-bold">Ventas/Día Est.:</label>
-                    <input
-                      type="number"
-                      step="0.1"
+                    <NumericInput
                       value={productForm.estDailySales}
-                      onChange={(e) => setProductForm({ ...productForm, estDailySales: Number(e.target.value) })}
+                      onChangeValue={(val) => setProductForm({ ...productForm, estDailySales: val })}
+                      placeholder="0.0"
+                      step="0.1"
                       className="w-full rounded-lg border border-cyan-500/50 bg-slate-900 px-2 py-1.5 text-cyan-400 font-bold text-center"
                     />
                   </div>
@@ -1696,12 +1691,11 @@ export const ProductsView: React.FC = () => {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-slate-300 font-semibold mb-1 block">Cantidad a Vender:</label>
-                  <input
-                    type="number"
-                    min="1"
-                    required
+                  <NumericInput
                     value={saleForm.quantity}
-                    onChange={(e) => setSaleForm({ ...saleForm, quantity: Number(e.target.value) })}
+                    onChangeValue={(val) => setSaleForm({ ...saleForm, quantity: Math.max(1, val) })}
+                    placeholder="1"
+                    min={1}
                     className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white font-bold text-center focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
@@ -1764,11 +1758,11 @@ export const ProductsView: React.FC = () => {
               <p className="text-slate-400">Stock actual: {targetStockProduct.stock} {targetStockProduct.unit}</p>
               <div>
                 <label className="text-slate-300 font-semibold mb-1 block">Unidades a Ingresar:</label>
-                <input
-                  type="number"
-                  min="1"
+                <NumericInput
                   value={stockAdjustQty}
-                  onChange={(e) => setStockAdjustQty(Number(e.target.value))}
+                  onChangeValue={(val) => setStockAdjustQty(Math.max(1, val))}
+                  placeholder="1"
+                  min={1}
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white font-black text-center text-lg focus:border-purple-500 focus:outline-none"
                 />
               </div>

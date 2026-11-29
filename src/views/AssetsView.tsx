@@ -3,6 +3,7 @@ import { useFinancial } from '../context/FinancialContext';
 import { fetchAssets, createAsset, updateAsset } from '../api';
 import { Asset } from '../types';
 import { Building2, Plus, TrendingUp, Layers, CheckCircle, ShieldCheck, Edit2, Check, X, Sliders } from 'lucide-react';
+import { NumericInput } from '../components/ui/NumericInput';
 
 export const AssetsView: React.FC = () => {
   const { formatMoney, setIsAmountsEditorOpen } = useFinancial();
@@ -13,6 +14,7 @@ export const AssetsView: React.FC = () => {
   // Quick edit state
   const [editingAssetId, setEditingAssetId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<number>(0);
+  const [editAcquisitionCost, setEditAcquisitionCost] = useState<number>(0);
 
   const [form, setForm] = useState({
     name: '',
@@ -37,7 +39,7 @@ export const AssetsView: React.FC = () => {
 
   const handleSaveAssetValue = async (id: string) => {
     try {
-      await updateAsset(id, { currentEstimatedValue: editValue });
+      await updateAsset(id, { currentEstimatedValue: editValue, acquisitionCost: editAcquisitionCost });
       setEditingAssetId(null);
       loadData();
     } catch (err) {
@@ -145,9 +147,18 @@ export const AssetsView: React.FC = () => {
                 </div>
                 <h3 className="text-lg font-bold text-white">{a.name}</h3>
                 <div className="mt-4 space-y-2 text-xs">
-                  <div className="flex justify-between">
+                  <div className="flex justify-between items-center">
                     <span className="text-slate-400">Costo Adquisición:</span>
-                    <span className="text-slate-300 font-medium">{formatMoney(a.acquisitionCost, a.currency as any)}</span>
+                    {isEditing ? (
+                      <NumericInput
+                        value={editAcquisitionCost}
+                        onChangeValue={(val) => setEditAcquisitionCost(val)}
+                        placeholder="0.00"
+                        className="w-24 rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-xs text-right text-slate-200 font-bold"
+                      />
+                    ) : (
+                      <span className="text-slate-300 font-medium">{formatMoney(a.acquisitionCost, a.currency as any)}</span>
+                    )}
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Vida Útil Estimada:</span>
@@ -160,11 +171,11 @@ export const AssetsView: React.FC = () => {
                 <span className="text-xs text-slate-400 block mb-1">Valor Estimado Actual:</span>
                 {isEditing ? (
                   <div className="flex items-center gap-2">
-                    <input
-                      type="number"
+                    <NumericInput
                       value={editValue}
-                      onChange={(e) => setEditValue(Number(e.target.value))}
-                      className="w-full rounded-lg border border-blue-500 bg-slate-950 px-2 py-1 text-sm font-black text-blue-400 focus:outline-none"
+                      onChangeValue={(val) => setEditValue(val)}
+                      placeholder="0.00"
+                      className="w-full rounded-lg border border-blue-500 bg-slate-950 px-2 py-1 text-sm font-black text-blue-400 focus:outline-none text-right"
                     />
                     <button
                       onClick={() => handleSaveAssetValue(a.id)}
@@ -190,6 +201,7 @@ export const AssetsView: React.FC = () => {
                       onClick={() => {
                         setEditingAssetId(a.id);
                         setEditValue(a.currentEstimatedValue);
+                        setEditAcquisitionCost(a.acquisitionCost);
                       }}
                       className="text-[11px] text-cyan-400 hover:underline font-semibold"
                     >

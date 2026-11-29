@@ -518,6 +518,7 @@ export const AccountingView: React.FC = () => {
                           step="0.01"
                           placeholder="Debe (C$)"
                           value={line.debit || ''}
+                          onFocus={(e) => e.target.select()}
                           onChange={(e) => handleLineChange(idx, 'debit', e.target.value)}
                           className="w-full rounded-lg border border-slate-700 bg-navy-900 px-2.5 py-1.5 text-xs text-emerald-400 font-mono text-right"
                         />
@@ -528,6 +529,7 @@ export const AccountingView: React.FC = () => {
                           step="0.01"
                           placeholder="Haber (C$)"
                           value={line.credit || ''}
+                          onFocus={(e) => e.target.select()}
                           onChange={(e) => handleLineChange(idx, 'credit', e.target.value)}
                           className="w-full rounded-lg border border-slate-700 bg-navy-900 px-2.5 py-1.5 text-xs text-cyan-400 font-mono text-right"
                         />

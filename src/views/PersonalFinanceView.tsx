@@ -3,6 +3,7 @@ import { useFinancial } from '../context/FinancialContext';
 import { fetchPersonalFinance, updateIncomeSource, updateExpenseCategory } from '../api';
 import { IncomeSource, ExpenseCategory } from '../types';
 import { Wallet, Plus, TrendingUp, AlertTriangle, CheckCircle, ShieldCheck, PieChart, Layers, Edit2, Check, X, Sliders } from 'lucide-react';
+import { NumericInput } from '../components/ui/NumericInput';
 
 export const PersonalFinanceView: React.FC = () => {
   const { formatMoney, setIsAmountsEditorOpen } = useFinancial();
@@ -15,6 +16,7 @@ export const PersonalFinanceView: React.FC = () => {
 
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
   const [editCategoryBudget, setEditCategoryBudget] = useState<number>(0);
+  const [editCategorySpent, setEditCategorySpent] = useState<number>(0);
 
   const loadData = () => {
     fetchPersonalFinance().then((res) => {
@@ -39,7 +41,7 @@ export const PersonalFinanceView: React.FC = () => {
 
   const handleSaveCategoryBudget = async (id: string) => {
     try {
-      await updateExpenseCategory(id, { monthlyBudget: editCategoryBudget });
+      await updateExpenseCategory(id, { monthlyBudget: editCategoryBudget, spent: editCategorySpent });
       setEditingCategoryId(null);
       loadData();
     } catch (err) {
@@ -141,11 +143,11 @@ export const PersonalFinanceView: React.FC = () => {
 
                   {isEditing ? (
                     <div className="flex items-center gap-2 pt-1 border-t border-slate-800">
-                      <input
-                        type="number"
+                      <NumericInput
                         value={editIncomeAmount}
-                        onChange={(e) => setEditIncomeAmount(Number(e.target.value))}
-                        className="w-full rounded-lg border border-emerald-500 bg-slate-950 px-2 py-1 text-sm font-black text-emerald-400 focus:outline-none"
+                        onChangeValue={(val) => setEditIncomeAmount(val)}
+                        placeholder="0.00"
+                        className="w-full rounded-lg border border-emerald-500 bg-slate-950 px-2 py-1 text-sm font-black text-emerald-400 focus:outline-none text-right"
                       />
                       <button
                         onClick={() => handleSaveIncome(src.id)}
@@ -218,17 +220,42 @@ export const PersonalFinanceView: React.FC = () => {
                       </td>
                       <td className="py-2.5 px-3 text-right font-medium text-slate-300">
                         {isEditing ? (
-                          <div className="flex items-center justify-end gap-1">
-                            <input
-                              type="number"
+                          <div className="flex items-center justify-end">
+                            <NumericInput
                               value={editCategoryBudget}
-                              onChange={(e) => setEditCategoryBudget(Number(e.target.value))}
-                              className="w-24 rounded border border-cyan-500 bg-slate-950 px-1.5 py-0.5 text-xs text-right text-white font-bold"
+                              onChangeValue={(val) => setEditCategoryBudget(val)}
+                              placeholder="0.00"
+                              className="w-20 rounded border border-cyan-500 bg-slate-950 px-1.5 py-0.5 text-xs text-right text-white font-bold"
                             />
+                          </div>
+                        ) : (
+                          <span>{formatMoney(c.monthlyBudget)}</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-bold text-white">
+                        {isEditing ? (
+                          <div className="flex items-center justify-end">
+                            <NumericInput
+                              value={editCategorySpent}
+                              onChangeValue={(val) => setEditCategorySpent(val)}
+                              placeholder="0.00"
+                              className="w-20 rounded border border-amber-500 bg-slate-950 px-1.5 py-0.5 text-xs text-right text-cyan-300 font-bold"
+                            />
+                          </div>
+                        ) : (
+                          formatMoney(c.spent || 0)
+                        )}
+                      </td>
+                      <td className={`py-2.5 px-3 text-right font-bold ${available >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        {formatMoney(available)}
+                      </td>
+                      <td className="py-2.5 px-3 text-center">
+                        {isEditing ? (
+                          <div className="flex items-center justify-center gap-1">
                             <button
                               onClick={() => handleSaveCategoryBudget(c.id)}
                               className="p-1 rounded bg-emerald-500 text-black font-bold"
-                              title="Guardar"
+                              title="Guardar presupuesto y ejecutado"
                             >
                               <Check size={11} />
                             </button>
@@ -241,26 +268,18 @@ export const PersonalFinanceView: React.FC = () => {
                             </button>
                           </div>
                         ) : (
-                          <span>{formatMoney(c.monthlyBudget)}</span>
+                          <button
+                            onClick={() => {
+                              setEditingCategoryId(c.id);
+                              setEditCategoryBudget(c.monthlyBudget || 0);
+                              setEditCategorySpent(c.spent || 0);
+                            }}
+                            className="p-1 rounded bg-slate-800 text-slate-400 hover:text-cyan-400 transition"
+                            title="Editar presupuesto y gasto ejecutado"
+                          >
+                            <Edit2 size={12} />
+                          </button>
                         )}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-bold text-white">
-                        {formatMoney(c.spent || 0)}
-                      </td>
-                      <td className={`py-2.5 px-3 text-right font-bold ${available >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        {formatMoney(available)}
-                      </td>
-                      <td className="py-2.5 px-3 text-center">
-                        <button
-                          onClick={() => {
-                            setEditingCategoryId(c.id);
-                            setEditCategoryBudget(c.monthlyBudget || 0);
-                          }}
-                          className="p-1 rounded bg-slate-800 text-slate-400 hover:text-cyan-400 transition"
-                          title="Editar presupuesto"
-                        >
-                          <Edit2 size={12} />
-                        </button>
                       </td>
                     </tr>
                   );

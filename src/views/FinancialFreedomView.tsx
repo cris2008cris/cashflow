@@ -13,9 +13,11 @@ import {
   HelpCircle,
   Briefcase,
   Sliders,
-  DollarSign
+  DollarSign,
+  Edit3
 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
+import { NumericInput } from '../components/ui/NumericInput';
 
 export interface LifestyleTier {
   id: string;
@@ -87,15 +89,15 @@ export const FinancialFreedomView: React.FC = () => {
     );
   }
 
-  // Ingresos Activos vs Pasivos
-  // Salarios = Activos (requieren tiempo laboral directo en Alcaldía y Universidad)
-  const salarioAlcaldia = 9600;
-  const salarioUniversidad = 8000;
+  // Ingresos Activos vs Pasivos reales
+  const realIncomeSources = personalFinance?.incomeSources || [];
+  const salarioAlcaldia = realIncomeSources[0]?.amount || 9600;
+  const salarioUniversidad = realIncomeSources[1]?.amount || 8000;
   const totalSalariosReales = salarioAlcaldia + salarioUniversidad;
 
   // Utilidad de empresas: Se considera semi-pasiva (40% atribuible a inversión, 60% requiere supervisión)
-  const posCodeProfitMonthly = 549.36 * 0.9; // ~US$494 = C$18,000 aprox
-  const ferreteriaProfitMonthly = 4800 - 4200; // margen actual observado
+  const posCodeProfitMonthly = 549.36 * 0.9;
+  const ferreteriaProfitMonthly = 4800 - 4200;
 
   // En la simulación:
   const simSalario = (simulationScenario.keepAlcaldia ? salarioAlcaldia : 0) +
@@ -106,8 +108,8 @@ export const FinancialFreedomView: React.FC = () => {
 
   const totalSimulatedIncome = simSalario + simBusinessIncome;
 
-  // Gastos actuales
-  const currentMonthlyExpenses = 18500; // Gastos presupuestados esenciales y corrientes
+  // Gastos actuales dinámicos
+  const currentMonthlyExpenses = personalFinance?.expenseCategories?.reduce((s: number, c: any) => s + (c.monthlyBudget || 0), 0) || 18500;
   const liquidCash = dashboard?.summary?.cashAvailable || 183860;
 
   // Dependencia Salarial
@@ -259,10 +261,22 @@ export const FinancialFreedomView: React.FC = () => {
                 <h4 className="text-sm font-bold text-white">{tier.name}</h4>
                 <p className="text-xs text-slate-400 mt-1 min-h-[32px]">{tier.description}</p>
 
-                <div className="mt-4 pt-3 border-t border-slate-800/80 space-y-1">
-                  <div className="flex justify-between text-xs">
+                <div className="mt-4 pt-3 border-t border-slate-800/80 space-y-2">
+                  <div className="flex items-center justify-between text-xs" onClick={(e) => e.stopPropagation()}>
                     <span className="text-slate-400">Presupuesto Mensual:</span>
-                    <span className="font-mono font-bold text-white">{formatMoney(tier.monthlyBudget)}</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-slate-500 font-bold">C$</span>
+                      <NumericInput
+                        value={tier.monthlyBudget}
+                        onChangeValue={(val) => {
+                          setLifestyleTiers((prev) =>
+                            prev.map((t) => (t.id === tier.id ? { ...t, monthlyBudget: val } : t))
+                          );
+                        }}
+                        placeholder="0.00"
+                        className="w-24 rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-xs text-white font-mono font-bold text-right focus:border-emerald-500 focus:outline-none"
+                      />
+                    </div>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-400">Capital Necesario ({safeWithdrawalRate}%):</span>

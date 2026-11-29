@@ -3,6 +3,7 @@ import { useFinancial } from '../context/FinancialContext';
 import { fetchAccounts, transferFunds, createAccount, updateAccount } from '../api';
 import { FinancialAccount } from '../types';
 import { Landmark, ArrowRightLeft, Plus, CheckCircle, Shield, Wallet, CreditCard, PiggyBank, Edit2, Check, X, Sliders } from 'lucide-react';
+import { NumericInput } from '../components/ui/NumericInput';
 
 export const AccountsView: React.FC = () => {
   const { formatMoney, setIsAmountsEditorOpen } = useFinancial();
@@ -164,12 +165,11 @@ export const AccountsView: React.FC = () => {
                 <span className="text-xs text-slate-400 block mb-1">Saldo Disponible:</span>
                 {isEditing ? (
                   <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      step="0.01"
+                    <NumericInput
                       value={editBalance}
-                      onChange={(e) => setEditBalance(Number(e.target.value))}
-                      className="w-full rounded-lg border border-cyan-500 bg-slate-950 px-2 py-1 text-sm font-black text-white focus:outline-none"
+                      onChangeValue={(val) => setEditBalance(val)}
+                      placeholder="0.00"
+                      className="w-full rounded-lg border border-cyan-500 bg-slate-950 px-2 py-1 text-sm font-black text-white focus:outline-none text-right"
                     />
                     <button
                       onClick={() => handleSaveBalance(acc.id)}
@@ -271,8 +271,9 @@ export const AccountsView: React.FC = () => {
                   required
                   placeholder="0.00"
                   value={transferForm.amount}
+                  onFocus={(e) => e.target.select()}
                   onChange={(e) => setTransferForm({ ...transferForm, amount: e.target.value })}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white font-black text-sm"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white font-black text-sm text-right"
                 />
               </div>
 

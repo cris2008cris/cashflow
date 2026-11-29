@@ -447,6 +447,14 @@ export async function createGoal(data: any): Promise<FinancialGoal> {
   });
 }
 
+export async function updateGoal(id: string, data: any): Promise<FinancialGoal | null> {
+  const updates: any = { ...data };
+  if ('targetAmount' in data) updates.targetAmount = Number(data.targetAmount || 0);
+  if ('currentAmount' in data) updates.currentAmount = Number(data.currentAmount || 0);
+  if ('monthlyContribution' in data) updates.monthlyContribution = Number(data.monthlyContribution || 0);
+  return firestoreService.updateGoal(id, updates) as any;
+}
+
 export async function simulateInverseGoal(data: any) {
   return calculateInverseGoal(data);
 }

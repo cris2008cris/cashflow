@@ -30,6 +30,7 @@ import {
   ResponsiveContainer,
   Legend
 } from 'recharts';
+import { NumericInput } from '../components/ui/NumericInput';
 
 export const CompoundInterestView: React.FC = () => {
   const { formatMoney, currency } = useFinancial();
@@ -202,22 +203,22 @@ export const CompoundInterestView: React.FC = () => {
 
               <div>
                 <label className="text-slate-400">Capital Inicial</label>
-                <input
-                  type="number"
+                <NumericInput
                   value={params.initialCapital}
-                  onChange={(e) => handleChange('initialCapital', e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono font-bold"
+                  onChangeValue={(val) => handleChange('initialCapital', val)}
+                  placeholder="0.00"
+                  className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono font-bold text-right"
                 />
               </div>
 
               <div>
                 <label className="text-slate-400">Aportación Periódica</label>
                 <div className="grid grid-cols-2 gap-2 mt-1">
-                  <input
-                    type="number"
+                  <NumericInput
                     value={params.contributionAmount}
-                    onChange={(e) => handleChange('contributionAmount', e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono font-bold"
+                    onChangeValue={(val) => handleChange('contributionAmount', val)}
+                    placeholder="0.00"
+                    className="w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono font-bold text-right"
                   />
                   <select
                     value={params.contributionFrequency}
@@ -292,22 +293,22 @@ export const CompoundInterestView: React.FC = () => {
               <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800">
                 <div>
                   <label className="text-slate-400">Inflación Anual (%)</label>
-                  <input
-                    type="number"
-                    step="0.1"
+                  <NumericInput
                     value={params.annualInflationPercent}
-                    onChange={(e) => handleChange('annualInflationPercent', e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono"
+                    onChangeValue={(val) => handleChange('annualInflationPercent', val)}
+                    step="0.1"
+                    placeholder="0.0"
+                    className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono text-right"
                   />
                 </div>
                 <div>
                   <label className="text-slate-400">Aumento Aporte (%)</label>
-                  <input
-                    type="number"
-                    step="0.5"
+                  <NumericInput
                     value={params.periodicContributionIncreasePercent}
-                    onChange={(e) => handleChange('periodicContributionIncreasePercent', e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono"
+                    onChangeValue={(val) => handleChange('periodicContributionIncreasePercent', val)}
+                    step="0.5"
+                    placeholder="0.0"
+                    className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono text-right"
                   />
                 </div>
               </div>
@@ -397,31 +398,32 @@ export const CompoundInterestView: React.FC = () => {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 text-xs">
               <div>
                 <label className="text-slate-400">Meta Financiera Objetivo</label>
-                <input
-                  type="number"
+                <NumericInput
                   value={inverseTarget}
-                  onChange={(e) => setInverseTarget(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono font-bold"
+                  onChangeValue={(val) => setInverseTarget(val)}
+                  placeholder="0.00"
+                  className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono font-bold text-right"
                 />
               </div>
 
               <div>
                 <label className="text-slate-400">Plazo Deseado (Años)</label>
-                <input
-                  type="number"
+                <NumericInput
                   value={inverseYears}
-                  onChange={(e) => setInverseYears(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono font-bold"
+                  onChangeValue={(val) => setInverseYears(val)}
+                  placeholder="0"
+                  className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono font-bold text-right"
                 />
               </div>
 
               <div>
                 <label className="text-slate-400">Rendimiento Anual Estimado (%)</label>
-                <input
-                  type="number"
+                <NumericInput
                   value={inverseRate}
-                  onChange={(e) => setInverseRate(Number(e.target.value))}
-                  className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono font-bold"
+                  onChangeValue={(val) => setInverseRate(val)}
+                  step="0.1"
+                  placeholder="0.0"
+                  className="mt-1 w-full rounded-xl border border-slate-700 bg-navy-950 px-3 py-2 text-white font-mono font-bold text-right"
                 />
               </div>
             </div>

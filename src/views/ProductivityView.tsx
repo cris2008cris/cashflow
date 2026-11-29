@@ -29,6 +29,7 @@ import {
   Cell,
   Legend
 } from 'recharts';
+import { NumericInput } from '../components/ui/NumericInput';
 
 interface TimeAllocation {
   id: string;
@@ -196,6 +197,12 @@ export const ProductivityView: React.FC = () => {
   const updateHours = (id: string, newHours: number) => {
     setActivities((prev) =>
       prev.map((a) => (a.id === id ? { ...a, hoursPerWeek: Math.max(0, newHours) } : a))
+    );
+  };
+
+  const updateIncome = (id: string, newIncome: number) => {
+    setActivities((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, monthlyNetIncome: Math.max(0, newIncome) } : a))
     );
   };
 
@@ -389,20 +396,28 @@ export const ProductivityView: React.FC = () => {
                     </span>
                   </td>
                   <td className="py-3 px-3">
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        min="0"
-                        max="80"
+                    <div className="flex items-center gap-1.5">
+                      <NumericInput
                         value={item.hoursPerWeek}
-                        onChange={(e) => updateHours(item.id, Number(e.target.value))}
+                        onChangeValue={(val) => updateHours(item.id, val)}
+                        min={0}
+                        max={80}
+                        placeholder="0"
                         className="w-16 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-white font-bold text-center focus:border-cyan-500 focus:outline-none"
                       />
                       <span className="text-slate-500">h</span>
                     </div>
                   </td>
-                  <td className="py-3 px-3 text-emerald-400 font-bold">
-                    {formatMoney(item.monthlyNetIncome)}
+                  <td className="py-3 px-3">
+                    <div className="flex items-center gap-1">
+                      <span className="text-slate-500 font-bold">C$</span>
+                      <NumericInput
+                        value={item.monthlyNetIncome}
+                        onChangeValue={(val) => updateIncome(item.id, val)}
+                        placeholder="0.00"
+                        className="w-24 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-emerald-400 font-bold text-right focus:border-emerald-500 focus:outline-none"
+                      />
+                    </div>
                   </td>
                   <td className="py-3 px-3 font-mono font-bold text-cyan-300">
                     {item.hourlyNetRate > 0 ? `C$${item.hourlyNetRate.toFixed(2)}` : 'Estratégico'}

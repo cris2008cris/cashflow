@@ -1,6 +1,19 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { CurrencyType } from '../types';
 
+export type AmountsEditorTab =
+  | 'accounts'
+  | 'incomes'
+  | 'expenses'
+  | 'debts'
+  | 'businesses'
+  | 'assets'
+  | 'products'
+  | 'lifestyle'
+  | 'productivity'
+  | 'goals'
+  | 'macro';
+
 interface FinancialContextType {
   currency: CurrencyType;
   toggleCurrency: () => void;
@@ -20,6 +33,9 @@ interface FinancialContextType {
   setIsNewTxModalOpen: (open: boolean) => void;
   isAmountsEditorOpen: boolean;
   setIsAmountsEditorOpen: (open: boolean) => void;
+  amountsEditorTab: AmountsEditorTab;
+  setAmountsEditorTab: (tab: AmountsEditorTab) => void;
+  openAmountsEditor: (tab?: AmountsEditorTab) => void;
 }
 
 const FinancialContext = createContext<FinancialContextType | undefined>(undefined);
@@ -33,6 +49,12 @@ export const FinancialProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [isNewBusinessModalOpen, setIsNewBusinessModalOpen] = useState(false);
   const [isNewTxModalOpen, setIsNewTxModalOpen] = useState(false);
   const [isAmountsEditorOpen, setIsAmountsEditorOpen] = useState(false);
+  const [amountsEditorTab, setAmountsEditorTab] = useState<AmountsEditorTab>('accounts');
+
+  const openAmountsEditor = (tab?: AmountsEditorTab) => {
+    if (tab) setAmountsEditorTab(tab);
+    setIsAmountsEditorOpen(true);
+  };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -86,6 +108,9 @@ export const FinancialProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setIsNewTxModalOpen,
         isAmountsEditorOpen,
         setIsAmountsEditorOpen,
+        amountsEditorTab,
+        setAmountsEditorTab,
+        openAmountsEditor,
       }}
     >
       {children}

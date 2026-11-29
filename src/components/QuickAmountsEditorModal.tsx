@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useFinancial } from '../context/FinancialContext';
+import { useFinancial, AmountsEditorTab } from '../context/FinancialContext';
 import {
   fetchAccounts,
   updateAccount,
@@ -12,9 +12,12 @@ import {
   updateAsset,
   fetchBusinesses,
   updateBusiness,
+  fetchGoals,
+  updateGoal,
+  fetchProducts,
+  updateProduct,
 } from '../api';
 import {
-  Edit3,
   X,
   CheckCircle2,
   DollarSign,
@@ -25,8 +28,13 @@ import {
   Save,
   RefreshCw,
   Sliders,
-  TrendingUp
+  TrendingUp,
+  Target,
+  Package,
+  Layers,
+  ArrowRight
 } from 'lucide-react';
+import { NumericInput } from './ui/NumericInput';
 
 interface QuickAmountsEditorProps {
   isOpen: boolean;
@@ -35,30 +43,33 @@ interface QuickAmountsEditorProps {
 }
 
 export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isOpen, onClose, onSaved }) => {
-  const { formatMoney } = useFinancial();
+  const { formatMoney, amountsEditorTab, setAmountsEditorTab } = useFinancial();
 
-  const [activeTab, setActiveTab] = useState<'accounts' | 'incomes' | 'expenses' | 'debts' | 'businesses' | 'assets'>('accounts');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  // States
+  // States for all financial entities
   const [accounts, setAccounts] = useState<any[]>([]);
   const [incomes, setIncomes] = useState<any[]>([]);
   const [expenses, setExpenses] = useState<any[]>([]);
   const [debts, setDebts] = useState<any[]>([]);
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [assets, setAssets] = useState<any[]>([]);
+  const [goals, setGoals] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
 
   const loadAll = async () => {
     setLoading(true);
     try {
-      const [accRes, pfRes, dbtRes, astRes, bizRes] = await Promise.all([
+      const [accRes, pfRes, dbtRes, astRes, bizRes, goalRes, prodRes] = await Promise.all([
         fetchAccounts(),
         fetchPersonalFinance(),
         fetchDebts(),
         fetchAssets(),
         fetchBusinesses(),
+        fetchGoals(),
+        fetchProducts(),
       ]);
 
       setAccounts(accRes || []);
@@ -67,6 +78,8 @@ export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isO
       setDebts(dbtRes || []);
       setAssets(astRes || []);
       setBusinesses(bizRes || []);
+      setGoals(goalRes || []);
+      setProducts(prodRes || []);
     } catch (e) {
       console.error(e);
     } finally {
@@ -81,67 +94,129 @@ export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isO
     }
   }, [isOpen]);
 
-  // Account change
-  const handleAccountBalanceChange = (id: string, val: number) => {
-    setAccounts((prev) => prev.map((a) => (a.id === id ? { ...a, currentBalance: val } : a)));
+  // Handlers for Accounts
+  const handleAccountChange = (id: string, field: string, val: number) => {
+    setAccounts((prev) => prev.map((a) => (a.id === id ? { ...a, [field]: val } : a)));
   };
 
-  // Income change
+  // Handlers for Incomes
   const handleIncomeAmountChange = (id: string, val: number) => {
     setIncomes((prev) => prev.map((i) => (i.id === id ? { ...i, amount: val } : i)));
   };
 
-  // Expense change
-  const handleExpenseBudgetChange = (id: string, val: number) => {
-    setExpenses((prev) => prev.map((e) => (e.id === id ? { ...e, monthlyBudget: val } : e)));
+  // Handlers for Expenses
+  const handleExpenseChange = (id: string, field: string, val: number) => {
+    setExpenses((prev) => prev.map((e) => (e.id === id ? { ...e, [field]: val } : e)));
   };
 
-  // Debt change
+  // Handlers for Debts
   const handleDebtChange = (id: string, field: string, val: number) => {
     setDebts((prev) => prev.map((d) => (d.id === id ? { ...d, [field]: val } : d)));
   };
 
-  // Business capital change
-  const handleBusinessCapitalChange = (id: string, val: number) => {
-    setBusinesses((prev) => prev.map((b) => (b.id === id ? { ...b, currentCapital: val } : b)));
+  // Handlers for Businesses
+  const handleBusinessChange = (id: string, field: string, val: number) => {
+    setBusinesses((prev) => prev.map((b) => (b.id === id ? { ...b, [field]: val } : b)));
   };
 
-  // Asset value change
-  const handleAssetValueChange = (id: string, val: number) => {
-    setAssets((prev) => prev.map((a) => (a.id === id ? { ...a, currentEstimatedValue: val } : a)));
+  // Handlers for Assets
+  const handleAssetChange = (id: string, field: string, val: number) => {
+    setAssets((prev) => prev.map((a) => (a.id === id ? { ...a, [field]: val } : a)));
+  };
+
+  // Handlers for Goals
+  const handleGoalChange = (id: string, field: string, val: number) => {
+    setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, [field]: val } : g)));
+  };
+
+  // Handlers for Products
+  const handleProductChange = (id: string, field: string, val: number) => {
+    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, [field]: val } : p)));
   };
 
   // Save all modifications
   const handleSaveAll = async () => {
     setSaving(true);
+    setSavedSuccess(false);
     try {
       const promises: Promise<any>[] = [];
 
       // Accounts
-      accounts.forEach((a) => promises.push(updateAccount(a.id, { currentBalance: a.currentBalance })));
+      accounts.forEach((a) => {
+        promises.push(updateAccount(a.id, { currentBalance: a.currentBalance, initialBalance: a.initialBalance }));
+      });
+
       // Incomes
-      incomes.forEach((i) => promises.push(updateIncomeSource(i.id, { amount: i.amount })));
+      incomes.forEach((i) => {
+        promises.push(updateIncomeSource(i.id, { amount: i.amount }));
+      });
+
       // Expenses
-      expenses.forEach((e) => promises.push(updateExpenseCategory(e.id, { monthlyBudget: e.monthlyBudget })));
+      expenses.forEach((e) => {
+        promises.push(updateExpenseCategory(e.id, { monthlyBudget: e.monthlyBudget, spent: e.spent }));
+      });
+
       // Debts
-      debts.forEach((d) => promises.push(updateDebt(d.id, { currentBalance: d.currentBalance, monthlyPayment: d.monthlyPayment, interestRate: d.interestRate })));
+      debts.forEach((d) => {
+        promises.push(
+          updateDebt(d.id, {
+            currentBalance: d.currentBalance,
+            originalAmount: d.originalAmount,
+            monthlyPayment: d.monthlyPayment,
+            interestRate: d.interestRate,
+          })
+        );
+      });
+
       // Businesses
-      businesses.forEach((b) => promises.push(updateBusiness(b.id, { currentCapital: b.currentCapital })));
+      businesses.forEach((b) => {
+        promises.push(updateBusiness(b.id, { currentCapital: b.currentCapital, initialCapital: b.initialCapital }));
+      });
+
       // Assets
-      assets.forEach((a) => promises.push(updateAsset(a.id, { currentEstimatedValue: a.currentEstimatedValue })));
+      assets.forEach((a) => {
+        promises.push(
+          updateAsset(a.id, {
+            currentEstimatedValue: a.currentEstimatedValue,
+            acquisitionCost: a.acquisitionCost,
+            usefulLifeYears: a.usefulLifeYears,
+          })
+        );
+      });
+
+      // Goals
+      goals.forEach((g) => {
+        promises.push(
+          updateGoal(g.id, {
+            targetAmount: g.targetAmount,
+            currentAmount: g.currentAmount,
+            monthlyContribution: g.monthlyContribution,
+          })
+        );
+      });
+
+      // Products
+      products.forEach((p) => {
+        promises.push(
+          updateProduct(p.id, {
+            purchasePrice: p.purchasePrice,
+            retailPrice: p.retailPrice,
+            wholesalePrice: p.wholesalePrice,
+            stock: p.stock,
+            minStock: p.minStock,
+          })
+        );
+      });
 
       await Promise.all(promises);
-
       setSavedSuccess(true);
+      if (onSaved) onSaved();
+
       setTimeout(() => {
-        setSavedSuccess(false);
-        if (onSaved) onSaved();
         onClose();
-        // Reload page to re-trigger calculations across all active views
-        window.location.reload();
       }, 900);
-    } catch (err) {
-      console.error('Error saving amounts:', err);
+    } catch (e) {
+      console.error('Error guardando montos:', e);
     } finally {
       setSaving(false);
     }
@@ -151,22 +226,22 @@ export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isO
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-      <div className="w-full max-w-3xl rounded-2xl border border-slate-700 bg-navy-900 p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div className="w-full max-w-4xl rounded-2xl border border-slate-700 bg-navy-900 p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2.5">
             <div className="rounded-xl bg-cyan-500/20 p-2 text-cyan-400 border border-cyan-500/30">
-              <Sliders size={20} />
+              <Sliders size={22} />
             </div>
             <div>
               <h2 className="text-base font-black tracking-tight text-white flex items-center gap-2">
-                Editor Maestro de Cifras y Montos Reales
+                Editor Maestro de Montos Reales
                 <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/20">
-                  En Vivo
+                  Sin Ceros Antepuestos · 100% Editable
                 </span>
               </h2>
               <p className="text-xs text-slate-400">
-                Personaliza directamente cualquier monto del sistema: saldos de cuentas, salarios, deudas, capital o activos.
+                Ajusta de forma directa cualquier cifra visible de la plataforma. Modifica saldos, presupuestos, ingresos, deudas, capital y activos.
               </p>
             </div>
           </div>
@@ -178,99 +253,126 @@ export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isO
         {/* Tab Switcher */}
         <div className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-800 pb-2 text-xs">
           <button
-            onClick={() => setActiveTab('accounts')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
-              activeTab === 'accounts' ? 'bg-cyan-500 text-black shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
+            onClick={() => setAmountsEditorTab('accounts')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
+              amountsEditorTab === 'accounts' ? 'bg-cyan-500 text-black shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
             }`}
           >
-            <Landmark size={14} />
-            <span>Cuentas y Bancos ({accounts.length})</span>
+            <Landmark size={13} />
+            <span>Cuentas & Cajas ({accounts.length})</span>
           </button>
 
           <button
-            onClick={() => setActiveTab('incomes')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
-              activeTab === 'incomes' ? 'bg-emerald-500 text-black shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
+            onClick={() => setAmountsEditorTab('incomes')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
+              amountsEditorTab === 'incomes' ? 'bg-emerald-500 text-black shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
             }`}
           >
-            <TrendingUp size={14} />
+            <TrendingUp size={13} />
             <span>Ingresos Personales ({incomes.length})</span>
           </button>
 
           <button
-            onClick={() => setActiveTab('expenses')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
-              activeTab === 'expenses' ? 'bg-amber-500 text-black shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
+            onClick={() => setAmountsEditorTab('expenses')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
+              amountsEditorTab === 'expenses' ? 'bg-amber-500 text-black shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
             }`}
           >
-            <Wallet size={14} />
+            <Wallet size={13} />
             <span>Presupuestos Gastos ({expenses.length})</span>
           </button>
 
           <button
-            onClick={() => setActiveTab('debts')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
-              activeTab === 'debts' ? 'bg-rose-500 text-white shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
+            onClick={() => setAmountsEditorTab('debts')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
+              amountsEditorTab === 'debts' ? 'bg-rose-500 text-white shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
             }`}
           >
-            <CreditCard size={14} />
-            <span>Deudas y Pasivos ({debts.length})</span>
+            <CreditCard size={13} />
+            <span>Deudas & Pasivos ({debts.length})</span>
           </button>
 
           <button
-            onClick={() => setActiveTab('businesses')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
-              activeTab === 'businesses' ? 'bg-purple-500 text-white shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
+            onClick={() => setAmountsEditorTab('businesses')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
+              amountsEditorTab === 'businesses' ? 'bg-purple-500 text-white shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
             }`}
           >
-            <Building2 size={14} />
+            <Building2 size={13} />
             <span>Capital Empresas ({businesses.length})</span>
           </button>
 
           <button
-            onClick={() => setActiveTab('assets')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
-              activeTab === 'assets' ? 'bg-blue-500 text-white shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
+            onClick={() => setAmountsEditorTab('assets')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
+              amountsEditorTab === 'assets' ? 'bg-blue-500 text-white shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
             }`}
           >
-            <DollarSign size={14} />
+            <DollarSign size={13} />
             <span>Activos Fijos ({assets.length})</span>
+          </button>
+
+          <button
+            onClick={() => setAmountsEditorTab('goals')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
+              amountsEditorTab === 'goals' ? 'bg-indigo-500 text-white shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
+            }`}
+          >
+            <Target size={13} />
+            <span>Metas Financieras ({goals.length})</span>
+          </button>
+
+          <button
+            onClick={() => setAmountsEditorTab('products')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold transition whitespace-nowrap ${
+              amountsEditorTab === 'products' ? 'bg-teal-500 text-black shadow' : 'bg-slate-900 text-slate-400 hover:text-white'
+            }`}
+          >
+            <Package size={13} />
+            <span>Productos & Stock ({products.length})</span>
           </button>
         </div>
 
         {/* Content Body (Scrollable) */}
-        <div className="flex-1 overflow-y-auto space-y-3 pr-1 text-xs">
+        <div className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
           {loading ? (
-            <div className="py-12 text-center text-slate-400">
-              <RefreshCw size={24} className="animate-spin mx-auto mb-2 text-cyan-400" />
-              Cargando registros financieros...
+            <div className="py-16 text-center text-slate-400">
+              <RefreshCw size={26} className="animate-spin mx-auto mb-2 text-cyan-400" />
+              Cargando todos los registros financieros...
             </div>
           ) : (
             <>
               {/* 1. Accounts */}
-              {activeTab === 'accounts' && (
+              {amountsEditorTab === 'accounts' && (
                 <div className="space-y-3">
                   <p className="text-slate-400 text-xs">
-                    Modifica el saldo actual disponible en cada cuenta, banco o fondo de emergencia:
+                    Modifica el saldo actual disponible o el saldo inicial de apertura de cada cuenta bancaria o caja:
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {accounts.map((acc) => (
-                      <div key={acc.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                      <div key={acc.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
                         <div className="flex justify-between items-center">
                           <span className="font-bold text-white text-sm">{acc.name}</span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">{acc.currency}</span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">{acc.currency}</span>
                         </div>
-                        <p className="text-[11px] text-slate-400">{acc.institution || 'Custodia Directa'}</p>
-                        <div>
-                          <label className="text-[10px] uppercase font-bold text-slate-500 block mb-1">Saldo Actual Disponible:</label>
-                          <div className="relative">
-                            <span className="absolute left-3 top-2 font-bold text-slate-400">{acc.currency === 'USD' ? '$' : 'C$'}</span>
-                            <input
-                              type="number"
-                              step="0.01"
+                        <p className="text-[11px] text-slate-400">{acc.institution || 'Custodia Directa'} • Tipo: {acc.type}</p>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Saldo Actual:</label>
+                            <NumericInput
                               value={acc.currentBalance}
-                              onChange={(e) => handleAccountBalanceChange(acc.id, Number(e.target.value))}
-                              className="w-full rounded-lg border border-slate-700 bg-slate-900 pl-9 pr-3 py-1.5 text-white font-black text-sm focus:border-cyan-500 focus:outline-none"
+                              onChangeValue={(val) => handleAccountChange(acc.id, 'currentBalance', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-white font-black text-sm text-right focus:border-cyan-500 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Saldo Apertura:</label>
+                            <NumericInput
+                              value={acc.initialBalance}
+                              onChangeValue={(val) => handleAccountChange(acc.id, 'initialBalance', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-300 font-bold text-sm text-right focus:border-slate-500 focus:outline-none"
                             />
                           </div>
                         </div>
@@ -281,56 +383,26 @@ export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isO
               )}
 
               {/* 2. Incomes */}
-              {activeTab === 'incomes' && (
+              {amountsEditorTab === 'incomes' && (
                 <div className="space-y-3">
                   <p className="text-slate-400 text-xs">
-                    Edita el monto mensual neto de tus fuentes de ingresos personales del titular:
+                    Edita el sueldo o monto mensual neto de tus fuentes de ingresos personales:
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {incomes.map((inc) => (
-                      <div key={inc.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                      <div key={inc.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
                         <div className="flex justify-between items-center">
                           <span className="font-bold text-white text-sm">{inc.name}</span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">{inc.currency}</span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">{inc.currency}</span>
                         </div>
                         <p className="text-[11px] text-slate-400">{inc.frequency} • {inc.type}</p>
                         <div>
-                          <label className="text-[10px] uppercase font-bold text-slate-500 block mb-1">Monto Mensual Neto:</label>
-                          <div className="relative">
-                            <span className="absolute left-3 top-2 font-bold text-slate-400">{inc.currency === 'USD' ? '$' : 'C$'}</span>
-                            <input
-                              type="number"
-                              step="0.01"
-                              value={inc.amount}
-                              onChange={(e) => handleIncomeAmountChange(inc.id, Number(e.target.value))}
-                              className="w-full rounded-lg border border-slate-700 bg-slate-900 pl-9 pr-3 py-1.5 text-emerald-400 font-black text-sm focus:border-emerald-500 focus:outline-none"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 3. Expenses */}
-              {activeTab === 'expenses' && (
-                <div className="space-y-3">
-                  <p className="text-slate-400 text-xs">
-                    Ajusta el presupuesto mensual límite para cada rubro o categoría de gasto:
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {expenses.map((exp) => (
-                      <div key={exp.id} className="bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-2">
-                        <div className="font-bold text-white text-sm">{exp.name}</div>
-                        <div>
-                          <label className="text-[10px] uppercase font-bold text-slate-500 block mb-1">Presupuesto Mensual (C$):</label>
-                          <input
-                            type="number"
-                            step="0.01"
-                            value={exp.monthlyBudget || 0}
-                            onChange={(e) => handleExpenseBudgetChange(exp.id, Number(e.target.value))}
-                            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-white font-bold text-center focus:border-amber-500 focus:outline-none"
+                          <label className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Monto Mensual Neto:</label>
+                          <NumericInput
+                            value={inc.amount}
+                            onChangeValue={(val) => handleIncomeAmountChange(inc.id, val)}
+                            placeholder="0.00"
+                            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-emerald-400 font-black text-sm text-right focus:border-emerald-500 focus:outline-none"
                           />
                         </div>
                       </div>
@@ -339,46 +411,94 @@ export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isO
                 </div>
               )}
 
-              {/* 4. Debts */}
-              {activeTab === 'debts' && (
+              {/* 3. Expenses */}
+              {amountsEditorTab === 'expenses' && (
                 <div className="space-y-3">
                   <p className="text-slate-400 text-xs">
-                    Actualiza el saldo adeudado, cuota mensual o tasa de interés de cada obligación:
+                    Ajusta tanto el presupuesto límite mensual como el monto real ejecutado de cada rubro de gasto:
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {expenses.map((exp) => (
+                      <div key={exp.id} className="bg-slate-950/70 p-3 rounded-xl border border-slate-800 space-y-2">
+                        <div className="font-bold text-white text-sm flex items-center justify-between">
+                          <span>{exp.name}</span>
+                          <span className="text-[10px] text-slate-500 font-mono">C$</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Presupuesto (C$):</label>
+                            <NumericInput
+                              value={exp.monthlyBudget}
+                              onChangeValue={(val) => handleExpenseChange(exp.id, 'monthlyBudget', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white font-bold text-right focus:border-amber-500 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Gasto Real (C$):</label>
+                            <NumericInput
+                              value={exp.spent}
+                              onChangeValue={(val) => handleExpenseChange(exp.id, 'spent', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-cyan-400 font-bold text-right focus:border-cyan-500 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 4. Debts */}
+              {amountsEditorTab === 'debts' && (
+                <div className="space-y-3">
+                  <p className="text-slate-400 text-xs">
+                    Actualiza saldo adeudado, cuota mensual fijada, tasa anual y monto original de cada crédito:
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {debts.map((d) => (
-                      <div key={d.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-3">
+                      <div key={d.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
                         <div className="flex justify-between items-center">
                           <span className="font-bold text-white text-sm">{d.creditor}</span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">{d.currency}</span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">{d.currency}</span>
                         </div>
-                        <div className="grid grid-cols-3 gap-2">
+                        <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="text-[10px] uppercase font-bold text-slate-500 block mb-1">Saldo Deuda:</label>
-                            <input
-                              type="number"
+                            <label className="text-[10px] uppercase font-bold text-rose-400 block mb-1">Saldo Insoluto:</label>
+                            <NumericInput
                               value={d.currentBalance}
-                              onChange={(e) => handleDebtChange(d.id, 'currentBalance', Number(e.target.value))}
-                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-rose-400 font-bold text-center"
+                              onChangeValue={(val) => handleDebtChange(d.id, 'currentBalance', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-rose-400 font-black text-right"
                             />
                           </div>
                           <div>
-                            <label className="text-[10px] uppercase font-bold text-slate-500 block mb-1">Cuota Mes:</label>
-                            <input
-                              type="number"
+                            <label className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Monto Original:</label>
+                            <NumericInput
+                              value={d.originalAmount}
+                              onChangeValue={(val) => handleDebtChange(d.id, 'originalAmount', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-slate-300 font-bold text-right"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Cuota Mensual:</label>
+                            <NumericInput
                               value={d.monthlyPayment}
-                              onChange={(e) => handleDebtChange(d.id, 'monthlyPayment', Number(e.target.value))}
-                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-white font-bold text-center"
+                              onChangeValue={(val) => handleDebtChange(d.id, 'monthlyPayment', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white font-bold text-right"
                             />
                           </div>
                           <div>
-                            <label className="text-[10px] uppercase font-bold text-slate-500 block mb-1">Tasa %:</label>
-                            <input
-                              type="number"
-                              step="0.1"
+                            <label className="text-[10px] uppercase font-bold text-amber-400 block mb-1">Tasa Interés Anual %:</label>
+                            <NumericInput
                               value={d.interestRate}
-                              onChange={(e) => handleDebtChange(d.id, 'interestRate', Number(e.target.value))}
-                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-amber-400 font-bold text-center"
+                              onChangeValue={(val) => handleDebtChange(d.id, 'interestRate', val)}
+                              placeholder="0.0"
+                              step="0.1"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-amber-400 font-black text-right"
                             />
                           </div>
                         </div>
@@ -389,27 +509,38 @@ export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isO
               )}
 
               {/* 5. Businesses */}
-              {activeTab === 'businesses' && (
+              {amountsEditorTab === 'businesses' && (
                 <div className="space-y-3">
                   <p className="text-slate-400 text-xs">
-                    Ajusta el capital propio actual asignado a cada una de tus empresas:
+                    Ajusta el capital actual de trabajo y el capital de inversión inicial de cada empresa:
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {businesses.map((b) => (
-                      <div key={b.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                      <div key={b.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
                         <div className="flex justify-between items-center">
                           <span className="font-bold text-white text-sm">{b.name}</span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">{b.currency}</span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">{b.currency}</span>
                         </div>
                         <p className="text-[11px] text-slate-400">{b.industry}</p>
-                        <div>
-                          <label className="text-[10px] uppercase font-bold text-slate-500 block mb-1">Capital Actual de Trabajo:</label>
-                          <input
-                            type="number"
-                            value={b.currentCapital}
-                            onChange={(e) => handleBusinessCapitalChange(b.id, Number(e.target.value))}
-                            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-purple-400 font-black text-center focus:border-purple-500 focus:outline-none"
-                          />
+                        <div className="space-y-2">
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-purple-400 block mb-1">Capital Actual de Trabajo:</label>
+                            <NumericInput
+                              value={b.currentCapital}
+                              onChangeValue={(val) => handleBusinessChange(b.id, 'currentCapital', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-purple-500/40 bg-slate-900 px-3 py-1.5 text-purple-400 font-black text-sm text-right focus:border-purple-400 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Capital Inicial Invertido:</label>
+                            <NumericInput
+                              value={b.initialCapital}
+                              onChangeValue={(val) => handleBusinessChange(b.id, 'initialCapital', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-200 font-bold text-sm text-right focus:border-slate-500 focus:outline-none"
+                            />
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -418,27 +549,126 @@ export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isO
               )}
 
               {/* 6. Assets */}
-              {activeTab === 'assets' && (
+              {amountsEditorTab === 'assets' && (
                 <div className="space-y-3">
                   <p className="text-slate-400 text-xs">
-                    Actualiza la tasación y valor de mercado estimado de tus activos fijos:
+                    Actualiza la tasación de mercado estimada, costo de adquisición original y años de vida útil:
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {assets.map((a) => (
-                      <div key={a.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                      <div key={a.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
                         <div className="flex justify-between items-center">
                           <span className="font-bold text-white text-sm">{a.name}</span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">{a.currency}</span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">{a.currency}</span>
                         </div>
                         <p className="text-[11px] text-slate-400">Categoría: {a.category}</p>
-                        <div>
-                          <label className="text-[10px] uppercase font-bold text-slate-500 block mb-1">Valor Estimado Actual:</label>
-                          <input
-                            type="number"
-                            value={a.currentEstimatedValue}
-                            onChange={(e) => handleAssetValueChange(a.id, Number(e.target.value))}
-                            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-blue-400 font-black text-center focus:border-blue-500 focus:outline-none"
-                          />
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-blue-400 block mb-1">Valor de Mercado:</label>
+                            <NumericInput
+                              value={a.currentEstimatedValue}
+                              onChangeValue={(val) => handleAssetChange(a.id, 'currentEstimatedValue', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-blue-500/40 bg-slate-900 px-2.5 py-1.5 text-blue-400 font-black text-right focus:border-blue-400 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Costo Adquisición:</label>
+                            <NumericInput
+                              value={a.acquisitionCost}
+                              onChangeValue={(val) => handleAssetChange(a.id, 'acquisitionCost', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-slate-200 font-bold text-right focus:border-slate-500 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 7. Goals */}
+              {amountsEditorTab === 'goals' && (
+                <div className="space-y-3">
+                  <p className="text-slate-400 text-xs">
+                    Modifica el monto objetivo a alcanzar y la cantidad actualmente ahorrada en tus metas financieras:
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {goals.map((g) => (
+                      <div key={g.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-white text-sm">{g.name}</span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-indigo-400 font-bold">Meta</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-emerald-400 block mb-1">Monto Objetivo Meta:</label>
+                            <NumericInput
+                              value={g.targetAmount}
+                              onChangeValue={(val) => handleGoalChange(g.id, 'targetAmount', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-emerald-400 font-black text-right"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-cyan-400 block mb-1">Ahorro Actual Acumulado:</label>
+                            <NumericInput
+                              value={g.currentAmount}
+                              onChangeValue={(val) => handleGoalChange(g.id, 'currentAmount', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-cyan-400 font-black text-right"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 8. Products */}
+              {amountsEditorTab === 'products' && (
+                <div className="space-y-3">
+                  <p className="text-slate-400 text-xs">
+                    Edita precios de venta, costos de compra y existencias de stock de cualquier producto o servicio:
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {products.map((p) => (
+                      <div key={p.id} className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 space-y-2.5">
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-white text-sm">{p.name}</span>
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-teal-400 font-bold">{p.currency}</span>
+                        </div>
+                        <p className="text-[10px] text-slate-400">SKU: {p.sku || p.id} • {p.unit}</p>
+                        <div className="grid grid-cols-3 gap-2">
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Costo Compra:</label>
+                            <NumericInput
+                              value={p.purchasePrice}
+                              onChangeValue={(val) => handleProductChange(p.id, 'purchasePrice', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-200 font-bold text-right"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-emerald-400 block mb-1">Precio Venta:</label>
+                            <NumericInput
+                              value={p.retailPrice}
+                              onChangeValue={(val) => handleProductChange(p.id, 'retailPrice', val)}
+                              placeholder="0.00"
+                              className="w-full rounded-lg border border-emerald-500/40 bg-slate-900 px-2 py-1 text-emerald-400 font-black text-right"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] uppercase font-bold text-cyan-400 block mb-1">Stock Actual:</label>
+                            <NumericInput
+                              value={p.stock}
+                              onChangeValue={(val) => handleProductChange(p.id, 'stock', val)}
+                              placeholder="0"
+                              className="w-full rounded-lg border border-cyan-500/40 bg-slate-900 px-2 py-1 text-cyan-400 font-black text-right"
+                            />
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -453,9 +683,9 @@ export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isO
         <div className="flex items-center justify-between border-t border-slate-800 pt-3">
           <div className="flex items-center gap-2">
             {savedSuccess && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 animate-pulse">
                 <CheckCircle2 size={16} />
-                ¡Cifras guardadas y sistema actualizado!
+                ¡Todas las cifras fueron actualizadas y guardadas con éxito!
               </span>
             )}
           </div>
@@ -473,7 +703,7 @@ export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isO
               className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-5 py-2 text-xs font-bold text-black shadow-lg shadow-emerald-500/20 hover:scale-105 active:scale-95 transition disabled:opacity-50"
             >
               <Save size={15} />
-              <span>{saving ? 'Guardando...' : 'Guardar y Recalcular Todo'}</span>
+              <span>{saving ? 'Guardando en Base de Datos...' : 'Guardar y Recalcular Todo'}</span>
             </button>
           </div>
         </div>

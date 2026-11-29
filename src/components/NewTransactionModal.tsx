@@ -116,8 +116,9 @@ export const NewTransactionModal: React.FC = () => {
                 required
                 placeholder="0.00"
                 value={form.amount}
+                onFocus={(e) => e.target.select()}
                 onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white font-black text-sm"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white font-black text-sm text-right"
               />
             </div>
             <div>

@@ -12,8 +12,11 @@ import {
   ArrowDownRight,
   DollarSign,
   FileSpreadsheet,
-  AlertCircle
+  AlertCircle,
+  Edit2,
+  Check
 } from 'lucide-react';
+import { NumericInput } from '../components/ui/NumericInput';
 import {
   AreaChart,
   Area,
@@ -46,9 +49,10 @@ export interface MacroIndicator {
 }
 
 export const NicaraguaObservatoryView: React.FC = () => {
-  const { formatMoney } = useFinancial();
+  const { formatMoney, setExchangeRate } = useFinancial();
   const [isUpdating, setIsUpdating] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string>('ALL');
+  const [editingIndicatorId, setEditingIndicatorId] = useState<string | null>(null);
 
   // Indicadores oficiales reales de la economía nicaragüense (BCN / INIDE / Banco Mundial)
   const [indicators, setIndicators] = useState<MacroIndicator[]>([
@@ -255,7 +259,58 @@ export const NicaraguaObservatoryView: React.FC = () => {
               </span>
             </div>
 
-            <p className="text-3xl font-black text-white font-mono">{ind.displayValue}</p>
+            <div className="flex items-center justify-between">
+              {editingIndicatorId === ind.id ? (
+                <div className="flex items-center gap-2">
+                  <NumericInput
+                    value={ind.value}
+                    onChangeValue={(val) => {
+                      setIndicators((prev) =>
+                        prev.map((i) =>
+                          i.id === ind.id
+                            ? {
+                                ...i,
+                                value: val,
+                                displayValue:
+                                  i.code === 'EXCHANGE_RATE'
+                                    ? `C$${val.toFixed(4)}`
+                                    : i.unit.includes('%')
+                                    ? `${val}%`
+                                    : i.unit.includes('C$')
+                                    ? `C$${val.toLocaleString()}`
+                                    : `${val} ${i.unit}`,
+                              }
+                            : i
+                        )
+                      );
+                      if (ind.code === 'EXCHANGE_RATE') {
+                        setExchangeRate(val);
+                      }
+                    }}
+                    placeholder="0.00"
+                    step="0.0001"
+                    className="w-36 rounded-lg border border-emerald-500 bg-slate-950 px-2.5 py-1 text-lg font-black text-white font-mono"
+                  />
+                  <button
+                    onClick={() => setEditingIndicatorId(null)}
+                    className="p-1 rounded bg-emerald-500 text-black font-bold"
+                    title="Listo"
+                  >
+                    <Check size={14} />
+                  </button>
+                </div>
+              ) : (
+                <p className="text-3xl font-black text-white font-mono">{ind.displayValue}</p>
+              )}
+
+              <button
+                onClick={() => setEditingIndicatorId(editingIndicatorId === ind.id ? null : ind.id)}
+                className="p-1 rounded bg-slate-800 text-slate-400 hover:text-emerald-400 transition"
+                title="Ajustar o simular cifra macroeconómica"
+              >
+                <Edit2 size={13} />
+              </button>
+            </div>
 
             <p className="text-xs text-slate-400 leading-relaxed">{ind.description}</p>
 

@@ -3,6 +3,7 @@ import { useFinancial } from '../context/FinancialContext';
 import { fetchBusinesses, createBusiness, updateBusiness } from '../api';
 import { Business } from '../types';
 import { Building2, Plus, Users, Layers, TrendingUp, DollarSign, CheckCircle2, Edit2, Check, X, Sliders } from 'lucide-react';
+import { NumericInput } from '../components/ui/NumericInput';
 
 export const BusinessesView: React.FC = () => {
   const { formatMoney, isNewBusinessModalOpen, setIsNewBusinessModalOpen, setSelectedBusinessId, setActiveTab, setIsAmountsEditorOpen } = useFinancial();
@@ -12,6 +13,7 @@ export const BusinessesView: React.FC = () => {
   // Quick edit state
   const [editingBizId, setEditingBizId] = useState<string | null>(null);
   const [editCapital, setEditCapital] = useState<number>(0);
+  const [editInitialCapital, setEditInitialCapital] = useState<number>(0);
 
   const [form, setForm] = useState({
     name: '',
@@ -36,7 +38,7 @@ export const BusinessesView: React.FC = () => {
 
   const handleSaveCapital = async (id: string) => {
     try {
-      await updateBusiness(id, { currentCapital: editCapital });
+      await updateBusiness(id, { currentCapital: editCapital, initialCapital: editInitialCapital });
       setEditingBizId(null);
       loadData();
     } catch (err) {
@@ -115,6 +117,7 @@ export const BusinessesView: React.FC = () => {
                       onClick={() => {
                         setEditingBizId(b.id);
                         setEditCapital(b.currentCapital);
+                        setEditInitialCapital(b.initialCapital);
                       }}
                       className="p-1 rounded bg-slate-800 text-slate-400 hover:text-purple-400"
                       title="Editar capital de la empresa"
@@ -137,18 +140,27 @@ export const BusinessesView: React.FC = () => {
                     <span className="text-slate-400">Modelo:</span>
                     <span className="text-white font-medium">{b.businessModel}</span>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between items-center">
                     <span className="text-slate-400">Capital Inicial:</span>
-                    <span className="text-white font-bold">{formatMoney(b.initialCapital, b.currency as any)}</span>
+                    {isEditing ? (
+                      <NumericInput
+                        value={editInitialCapital}
+                        onChangeValue={(val) => setEditInitialCapital(val)}
+                        placeholder="0.00"
+                        className="w-24 rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-xs text-right text-slate-200 font-bold"
+                      />
+                    ) : (
+                      <span className="text-white font-bold">{formatMoney(b.initialCapital, b.currency as any)}</span>
+                    )}
                   </div>
                   <div className="flex justify-between items-center pt-1 border-t border-slate-800/60">
                     <span className="text-slate-400">Capital Actual:</span>
                     {isEditing ? (
                       <div className="flex items-center gap-1">
-                        <input
-                          type="number"
+                        <NumericInput
                           value={editCapital}
-                          onChange={(e) => setEditCapital(Number(e.target.value))}
+                          onChangeValue={(val) => setEditCapital(val)}
+                          placeholder="0.00"
                           className="w-24 rounded border border-purple-500 bg-slate-950 px-1.5 py-0.5 text-xs text-right text-purple-400 font-bold"
                         />
                         <button

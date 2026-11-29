@@ -3,6 +3,7 @@ import { useFinancial } from '../context/FinancialContext';
 import { fetchDebts, createDebt, updateDebt } from '../api';
 import { Debt } from '../types';
 import { CreditCard, Plus, AlertTriangle, ShieldCheck, TrendingDown, DollarSign, Sparkles, Edit2, Check, X, Sliders } from 'lucide-react';
+import { NumericInput } from '../components/ui/NumericInput';
 
 export const DebtsView: React.FC = () => {
   const { formatMoney, setIsAmountsEditorOpen } = useFinancial();
@@ -16,6 +17,7 @@ export const DebtsView: React.FC = () => {
   const [editBalance, setEditBalance] = useState<number>(0);
   const [editPayment, setEditPayment] = useState<number>(0);
   const [editRate, setEditRate] = useState<number>(0);
+  const [editOriginalAmount, setEditOriginalAmount] = useState<number>(0);
 
   const [form, setForm] = useState({
     creditor: '',
@@ -46,6 +48,7 @@ export const DebtsView: React.FC = () => {
     try {
       await updateDebt(id, {
         currentBalance: editBalance,
+        originalAmount: editOriginalAmount,
         monthlyPayment: editPayment,
         interestRate: editRate,
       });
@@ -207,14 +210,28 @@ export const DebtsView: React.FC = () => {
                     </td>
                     <td className="py-3 px-3 font-bold text-white">
                       {d.creditor}
-                      <div className="text-[10px] text-slate-500 font-normal">Original: {formatMoney(d.originalAmount, d.currency as any)}</div>
+                      <div className="text-[10px] text-slate-400 font-normal mt-0.5">
+                        {isEditing ? (
+                          <div className="flex items-center gap-1 mt-1">
+                            <span className="text-[9px] uppercase text-slate-500">Orig:</span>
+                            <NumericInput
+                              value={editOriginalAmount}
+                              onChangeValue={(val) => setEditOriginalAmount(val)}
+                              placeholder="0.00"
+                              className="w-20 rounded border border-slate-700 bg-slate-950 px-1 py-0.5 text-[10px] text-slate-200"
+                            />
+                          </div>
+                        ) : (
+                          `Original: ${formatMoney(d.originalAmount, d.currency as any)}`
+                        )}
+                      </div>
                     </td>
                     <td className="py-3 px-3 text-right font-black text-rose-400">
                       {isEditing ? (
-                        <input
-                          type="number"
+                        <NumericInput
                           value={editBalance}
-                          onChange={(e) => setEditBalance(Number(e.target.value))}
+                          onChangeValue={(val) => setEditBalance(val)}
+                          placeholder="0.00"
                           className="w-24 rounded border border-rose-500 bg-slate-950 px-2 py-0.5 text-xs text-right text-rose-400 font-bold"
                         />
                       ) : (
@@ -223,11 +240,11 @@ export const DebtsView: React.FC = () => {
                     </td>
                     <td className="py-3 px-3 text-right font-bold text-amber-400">
                       {isEditing ? (
-                        <input
-                          type="number"
-                          step="0.1"
+                        <NumericInput
                           value={editRate}
-                          onChange={(e) => setEditRate(Number(e.target.value))}
+                          onChangeValue={(val) => setEditRate(val)}
+                          step="0.1"
+                          placeholder="0.0"
                           className="w-16 rounded border border-amber-500 bg-slate-950 px-2 py-0.5 text-xs text-right text-amber-400 font-bold"
                         />
                       ) : (
@@ -236,10 +253,10 @@ export const DebtsView: React.FC = () => {
                     </td>
                     <td className="py-3 px-3 text-right font-semibold text-white">
                       {isEditing ? (
-                        <input
-                          type="number"
+                        <NumericInput
                           value={editPayment}
-                          onChange={(e) => setEditPayment(Number(e.target.value))}
+                          onChangeValue={(val) => setEditPayment(val)}
+                          placeholder="0.00"
                           className="w-20 rounded border border-cyan-500 bg-slate-950 px-2 py-0.5 text-xs text-right text-white font-bold"
                         />
                       ) : (
@@ -275,6 +292,7 @@ export const DebtsView: React.FC = () => {
                           onClick={() => {
                             setEditingDebtId(d.id);
                             setEditBalance(d.currentBalance);
+                            setEditOriginalAmount(d.originalAmount);
                             setEditPayment(d.monthlyPayment);
                             setEditRate(d.interestRate);
                           }}

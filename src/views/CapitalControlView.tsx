@@ -15,12 +15,13 @@ import {
   PieChart as PieIcon,
   HelpCircle,
   FileText,
-  Sliders
+  Sliders,
+  Edit3
 } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 
 export const CapitalControlView: React.FC = () => {
-  const { formatMoney, exchangeRate, isAmountsEditorOpen, setIsAmountsEditorOpen } = useFinancial();
+  const { formatMoney, exchangeRate, isAmountsEditorOpen, setIsAmountsEditorOpen, openAmountsEditor } = useFinancial();
   const [loading, setLoading] = useState(true);
 
   const [accounts, setAccounts] = useState<any[]>([]);
@@ -162,26 +163,44 @@ export const CapitalControlView: React.FC = () => {
 
       {/* Franja de 3 Grandes Respuestas Vitales */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/40 to-navy-900 p-5 shadow-lg">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-            <CheckCircle2 size={15} /> Capital Disponible Libre
-          </span>
+        <div
+          onClick={() => openAmountsEditor('accounts')}
+          className="cursor-pointer rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/40 to-navy-900 p-5 shadow-lg hover:border-emerald-500/60 transition group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <CheckCircle2 size={15} /> Capital Disponible Libre
+            </span>
+            <Edit3 size={13} className="text-emerald-400 opacity-0 group-hover:opacity-100 transition" />
+          </div>
           <p className="mt-2 text-3xl font-black text-white">{formatMoney(freeUsableCapitalNIO)}</p>
           <span className="text-[11px] text-slate-400">Dinero que puedes gastar o invertir sin tocar emergencias ni deudas.</span>
         </div>
 
-        <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-950/40 to-navy-900 p-5 shadow-lg">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-            <AlertTriangle size={15} /> Capital Restringido & Blindado
-          </span>
+        <div
+          onClick={() => openAmountsEditor('debts')}
+          className="cursor-pointer rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-950/40 to-navy-900 p-5 shadow-lg hover:border-amber-500/60 transition group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <AlertTriangle size={15} /> Capital Restringido & Blindado
+            </span>
+            <Edit3 size={13} className="text-amber-400 opacity-0 group-hover:opacity-100 transition" />
+          </div>
           <p className="mt-2 text-3xl font-black text-white">{formatMoney(restrictedCapitalNIO)}</p>
           <span className="text-[11px] text-slate-400">Fondo de Emergencia (C$45k) + 3 meses de cuotas de préstamos.</span>
         </div>
 
-        <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/40 to-navy-900 p-5 shadow-lg">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
-            <Building2 size={15} /> Patrimonio Neto Total
-          </span>
+        <div
+          onClick={() => openAmountsEditor('accounts')}
+          className="cursor-pointer rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/40 to-navy-900 p-5 shadow-lg hover:border-cyan-500/60 transition group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+              <Building2 size={15} /> Patrimonio Neto Total
+            </span>
+            <Edit3 size={13} className="text-cyan-400 opacity-0 group-hover:opacity-100 transition" />
+          </div>
           <p className="mt-2 text-3xl font-black text-white">{formatMoney(netWorthNIO)}</p>
           <span className="text-[11px] text-slate-400">Activos totales ({formatMoney(grossWealthNIO)}) menos pasivos ({formatMoney(totalDebtNIO)}).</span>
         </div>
@@ -195,38 +214,74 @@ export const CapitalControlView: React.FC = () => {
         </h3>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 text-xs">
-          <div className="p-3.5 rounded-xl border border-slate-800 bg-navy-950">
-            <span className="text-slate-400">1. ¿Cuánto dinero líquido poseo?</span>
+          <div
+            onClick={() => openAmountsEditor('accounts')}
+            className="cursor-pointer p-3.5 rounded-xl border border-slate-800 bg-navy-950 hover:border-slate-700 transition group"
+          >
+            <div className="flex justify-between items-center text-slate-400">
+              <span>1. ¿Cuánto dinero líquido poseo?</span>
+              <Edit3 size={12} className="opacity-0 group-hover:opacity-100 text-cyan-400 transition" />
+            </div>
             <p className="text-lg font-black text-white mt-1">{formatMoney(totalLiquidCashNIO)}</p>
             <p className="text-[11px] text-slate-500 mt-0.5">Suma de efectivo en caja, bancos y fondos.</p>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-slate-800 bg-navy-950">
-            <span className="text-slate-400">2. ¿Cuánto está en moneda extranjera (USD)?</span>
+          <div
+            onClick={() => openAmountsEditor('accounts')}
+            className="cursor-pointer p-3.5 rounded-xl border border-slate-800 bg-navy-950 hover:border-slate-700 transition group"
+          >
+            <div className="flex justify-between items-center text-slate-400">
+              <span>2. ¿Cuánto está en moneda extranjera (USD)?</span>
+              <Edit3 size={12} className="opacity-0 group-hover:opacity-100 text-cyan-400 transition" />
+            </div>
             <p className="text-lg font-black text-cyan-400 mt-1">${foreignCurrencyUSD.toLocaleString('es-NI', { minimumFractionDigits: 2 })} USD</p>
             <p className="text-[11px] text-slate-500 mt-0.5">Equivalente a {formatMoney(foreignCurrencyNIO)} al cambio oficial.</p>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-slate-800 bg-navy-950">
-            <span className="text-slate-400">3. ¿Cuánto dinero está invertido en inventario?</span>
+          <div
+            onClick={() => openAmountsEditor('products')}
+            className="cursor-pointer p-3.5 rounded-xl border border-slate-800 bg-navy-950 hover:border-slate-700 transition group"
+          >
+            <div className="flex justify-between items-center text-slate-400">
+              <span>3. ¿Cuánto dinero está invertido en inventario?</span>
+              <Edit3 size={12} className="opacity-0 group-hover:opacity-100 text-amber-400 transition" />
+            </div>
             <p className="text-lg font-black text-amber-400 mt-1">{formatMoney(totalInventoryCostNIO)}</p>
             <p className="text-[11px] text-slate-500 mt-0.5">Cemento, pinturas y fontanería en ferretería.</p>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-slate-800 bg-navy-950">
-            <span className="text-slate-400">4. ¿Cuánto capital está inmovilizado en bienes raíces?</span>
+          <div
+            onClick={() => openAmountsEditor('assets')}
+            className="cursor-pointer p-3.5 rounded-xl border border-slate-800 bg-navy-950 hover:border-slate-700 transition group"
+          >
+            <div className="flex justify-between items-center text-slate-400">
+              <span>4. ¿Cuánto capital está inmovilizado en bienes raíces?</span>
+              <Edit3 size={12} className="opacity-0 group-hover:opacity-100 text-purple-400 transition" />
+            </div>
             <p className="text-lg font-black text-purple-400 mt-1">{formatMoney(realEstateNIO)}</p>
             <p className="text-[11px] text-slate-500 mt-0.5">Terreno residencial Km 14 Carretera a Masaya.</p>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-slate-800 bg-navy-950">
-            <span className="text-slate-400">5. ¿Cuánto está en activos productivos de trabajo?</span>
+          <div
+            onClick={() => openAmountsEditor('assets')}
+            className="cursor-pointer p-3.5 rounded-xl border border-slate-800 bg-navy-950 hover:border-slate-700 transition group"
+          >
+            <div className="flex justify-between items-center text-slate-400">
+              <span>5. ¿Cuánto está en activos productivos de trabajo?</span>
+              <Edit3 size={12} className="opacity-0 group-hover:opacity-100 text-pink-400 transition" />
+            </div>
             <p className="text-lg font-black text-pink-400 mt-1">{formatMoney(productiveAssetsNIO)}</p>
             <p className="text-[11px] text-slate-500 mt-0.5">Motocicleta Honda XR150 y servidores TI.</p>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-slate-800 bg-navy-950">
-            <span className="text-slate-400">6. ¿Cuánto debo en total a los bancos?</span>
+          <div
+            onClick={() => openAmountsEditor('debts')}
+            className="cursor-pointer p-3.5 rounded-xl border border-slate-800 bg-navy-950 hover:border-slate-700 transition group"
+          >
+            <div className="flex justify-between items-center text-slate-400">
+              <span>6. ¿Cuánto debo en total a los bancos?</span>
+              <Edit3 size={12} className="opacity-0 group-hover:opacity-100 text-rose-400 transition" />
+            </div>
             <p className="text-lg font-black text-rose-400 mt-1">{formatMoney(totalDebtNIO)}</p>
             <p className="text-[11px] text-slate-500 mt-0.5">Préstamo BAC Credomatic y Tarjeta Banpro.</p>
           </div>

@@ -26,6 +26,7 @@ import {
   Bot,
   Zap,
   ShieldAlert,
+  Edit3,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -43,7 +44,16 @@ import {
 } from 'recharts';
 
 export const DashboardView: React.FC = () => {
-  const { currency, selectedBusinessId, formatMoney, setIsNewTxModalOpen, setActiveTab, isAmountsEditorOpen, setIsAmountsEditorOpen } = useFinancial();
+  const {
+    currency,
+    selectedBusinessId,
+    formatMoney,
+    setIsNewTxModalOpen,
+    setActiveTab,
+    isAmountsEditorOpen,
+    setIsAmountsEditorOpen,
+    openAmountsEditor,
+  } = useFinancial();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [timeFilter, setTimeFilter] = useState<'1M' | '3M' | '6M' | '1Y' | 'ALL'>('1M');
@@ -73,6 +83,14 @@ export const DashboardView: React.FC = () => {
   }
 
   const { summary, businessProfitability, goalsProgress, spendingByCategory, cashFlowHistory, recentTransactions } = data;
+
+  // Cálculos dinámicos e interactivos en vivo
+  const monthlyExpenses = summary.totalExpense || summary.personalExpense || 18500;
+  const liquidCash = summary.cashAvailable || 0;
+  const passiveYieldMonthly = (liquidCash * 0.05) / 12;
+  const freedomPercent = monthlyExpenses > 0 ? (passiveYieldMonthly / monthlyExpenses) * 100 : 0;
+  const salaryPercent = summary.totalIncome > 0 ? (summary.personalMonthlyIncome / summary.totalIncome) * 100 : 48.6;
+  const runwayDays = monthlyExpenses > 0 ? Math.round(liquidCash / (monthlyExpenses / 30)) : 0;
 
   return (
     <div className="space-y-6 pb-12">
@@ -208,63 +226,90 @@ export const DashboardView: React.FC = () => {
         {/* Freedom Index */}
         <div
           onClick={() => setActiveTab('financial-freedom')}
-          className="cursor-pointer rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/30 to-navy-900 p-5 shadow-xl hover:border-emerald-500/60 transition"
+          className="cursor-pointer rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/30 to-navy-900 p-5 shadow-xl hover:border-emerald-500/60 transition group"
         >
           <div className="flex items-center justify-between text-xs font-semibold text-emerald-400 uppercase tracking-wider">
             <span>Índice Libertad Financiera</span>
-            <Compass size={16} />
+            <div className="flex items-center gap-1">
+              <button
+                onClick={(e) => { e.stopPropagation(); openAmountsEditor('lifestyle'); }}
+                className="p-1 rounded bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/30 transition"
+                title="Editar metas de estilo de vida"
+              >
+                <Edit3 size={11} />
+              </button>
+              <Compass size={16} />
+            </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white">18.2%</span>
+            <span className="text-3xl font-black text-white">{freedomPercent.toFixed(1)}%</span>
             <span className="text-xs text-slate-400">/ Meta 100%</span>
           </div>
           <div className="mt-2 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-            <div className="h-full bg-emerald-500" style={{ width: '18.2%' }} />
+            <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${Math.min(100, freedomPercent)}%` }} />
           </div>
           <span className="text-[11px] text-slate-400 mt-2 block">
-            Cubre 18% del costo de vida con ingresos pasivos
+            Rendimiento pasivo estimado: {formatMoney(passiveYieldMonthly)}/mes
           </span>
         </div>
 
         {/* Salary Dependence */}
         <div
           onClick={() => setActiveTab('productivity')}
-          className="cursor-pointer rounded-2xl border border-amber-500/30 bg-navy-900 p-5 shadow-xl hover:border-amber-500/60 transition"
+          className="cursor-pointer rounded-2xl border border-amber-500/30 bg-navy-900 p-5 shadow-xl hover:border-amber-500/60 transition group"
         >
           <div className="flex items-center justify-between text-xs font-semibold text-amber-400 uppercase tracking-wider">
             <span>Dependencia Salarial</span>
-            <Clock size={16} />
+            <div className="flex items-center gap-1">
+              <button
+                onClick={(e) => { e.stopPropagation(); openAmountsEditor('incomes'); }}
+                className="p-1 rounded bg-amber-500/10 text-amber-300 hover:bg-amber-500/30 transition"
+                title="Editar ingresos personales"
+              >
+                <Edit3 size={11} />
+              </button>
+              <Clock size={16} />
+            </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-amber-400">48.6%</span>
+            <span className="text-3xl font-black text-amber-400">{salaryPercent.toFixed(1)}%</span>
             <span className="text-xs text-slate-400">de ingresos brutos</span>
           </div>
           <div className="mt-2 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-            <div className="h-full bg-amber-500" style={{ width: '48.6%' }} />
+            <div className="h-full bg-amber-500 transition-all duration-500" style={{ width: `${Math.min(100, salaryPercent)}%` }} />
           </div>
           <span className="text-[11px] text-slate-400 mt-2 block">
-            Alcaldía C$9,600 + Docencia C$8,000
+            Ingreso laboral: {formatMoney(summary.personalMonthlyIncome)}/mes
           </span>
         </div>
 
         {/* Liquidity Runway Shield */}
         <div
           onClick={() => setActiveTab('capital-control')}
-          className="cursor-pointer rounded-2xl border border-cyan-500/30 bg-navy-900 p-5 shadow-xl hover:border-cyan-500/60 transition"
+          className="cursor-pointer rounded-2xl border border-cyan-500/30 bg-navy-900 p-5 shadow-xl hover:border-cyan-500/60 transition group"
         >
           <div className="flex items-center justify-between text-xs font-semibold text-cyan-400 uppercase tracking-wider">
             <span>Escudo de Liquidez</span>
-            <ShieldCheck size={16} />
+            <div className="flex items-center gap-1">
+              <button
+                onClick={(e) => { e.stopPropagation(); openAmountsEditor('accounts'); }}
+                className="p-1 rounded bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/30 transition"
+                title="Editar cuentas bancarias"
+              >
+                <Edit3 size={11} />
+              </button>
+              <ShieldCheck size={16} />
+            </div>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-cyan-400">78</span>
+            <span className="text-3xl font-black text-cyan-400">{runwayDays}</span>
             <span className="text-xs text-slate-400">días de reserva</span>
           </div>
           <div className="mt-2 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
-            <div className="h-full bg-cyan-500" style={{ width: '86%' }} />
+            <div className="h-full bg-cyan-500 transition-all duration-500" style={{ width: `${Math.min(100, (runwayDays / 90) * 100)}%` }} />
           </div>
           <span className="text-[11px] text-slate-400 mt-2 block">
-            Supervivencia con saldo líquido sin ingresos nuevos
+            Supervivencia estimada con caja disponible ({formatMoney(liquidCash)})
           </span>
         </div>
 
@@ -296,8 +341,17 @@ export const DashboardView: React.FC = () => {
             <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
               Patrimonio Neto Total
             </span>
-            <div className="rounded-lg bg-emerald-500/20 p-2 text-emerald-400">
-              <TrendingUp size={18} />
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={(e) => { e.stopPropagation(); openAmountsEditor('accounts'); }}
+                className="p-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/40 transition"
+                title="Editar cuentas y saldos"
+              >
+                <Edit3 size={13} />
+              </button>
+              <div className="rounded-lg bg-emerald-500/20 p-2 text-emerald-400">
+                <TrendingUp size={18} />
+              </div>
             </div>
           </div>
           <p className="mt-3 text-3xl font-black tracking-tight text-white">
@@ -305,7 +359,7 @@ export const DashboardView: React.FC = () => {
           </p>
           <div className="mt-2 flex items-center gap-1 text-[11px] font-medium text-emerald-400">
             <ArrowUpRight size={14} />
-            <span>+12.4% vs trimestre anterior</span>
+            <span>Activos menos pasivos consolidados</span>
           </div>
         </div>
 
@@ -315,8 +369,17 @@ export const DashboardView: React.FC = () => {
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Ingresos Totales (Mes)
             </span>
-            <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-400">
-              <DollarSign size={18} />
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={(e) => { e.stopPropagation(); openAmountsEditor('incomes'); }}
+                className="p-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/40 transition"
+                title="Editar ingresos y sueldos"
+              >
+                <Edit3 size={13} />
+              </button>
+              <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-400">
+                <DollarSign size={18} />
+              </div>
             </div>
           </div>
           <p className="mt-3 text-2xl font-black text-white">
@@ -334,8 +397,17 @@ export const DashboardView: React.FC = () => {
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Egresos Totales (Mes)
             </span>
-            <div className="rounded-lg bg-rose-500/10 p-2 text-rose-400">
-              <TrendingDown size={18} />
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={(e) => { e.stopPropagation(); openAmountsEditor('expenses'); }}
+                className="p-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/40 transition"
+                title="Editar presupuestos de egresos"
+              >
+                <Edit3 size={13} />
+              </button>
+              <div className="rounded-lg bg-rose-500/10 p-2 text-rose-400">
+                <TrendingDown size={18} />
+              </div>
             </div>
           </div>
           <p className="mt-3 text-2xl font-black text-white">
@@ -353,8 +425,17 @@ export const DashboardView: React.FC = () => {
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               Dinero Disponible en Cajas y Bancos
             </span>
-            <div className="rounded-lg bg-cyan-500/10 p-2 text-cyan-400">
-              <PiggyBank size={18} />
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={(e) => { e.stopPropagation(); openAmountsEditor('accounts'); }}
+                className="p-1 rounded-lg bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/40 transition"
+                title="Editar cajas y bancos"
+              >
+                <Edit3 size={13} />
+              </button>
+              <div className="rounded-lg bg-cyan-500/10 p-2 text-cyan-400">
+                <PiggyBank size={18} />
+              </div>
             </div>
           </div>
           <p className="mt-3 text-2xl font-black text-white">
@@ -369,12 +450,24 @@ export const DashboardView: React.FC = () => {
 
       {/* Secondary Metric Strip (Assets, Debts, Operating Profit, Emergency) */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-          <span className="text-[10px] font-bold uppercase text-slate-400">Total Activos</span>
+        <div
+          onClick={() => openAmountsEditor('assets')}
+          className="cursor-pointer rounded-xl border border-slate-800 bg-slate-900/60 p-3 hover:border-slate-700 transition group"
+        >
+          <div className="flex justify-between items-center text-[10px] font-bold uppercase text-slate-400">
+            <span>Total Activos</span>
+            <Edit3 size={11} className="opacity-0 group-hover:opacity-100 text-cyan-400 transition" />
+          </div>
           <p className="text-sm font-bold text-white mt-1">{formatMoney(summary.totalAssets)}</p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-          <span className="text-[10px] font-bold uppercase text-slate-400">Total Deudas</span>
+        <div
+          onClick={() => openAmountsEditor('debts')}
+          className="cursor-pointer rounded-xl border border-slate-800 bg-slate-900/60 p-3 hover:border-slate-700 transition group"
+        >
+          <div className="flex justify-between items-center text-[10px] font-bold uppercase text-slate-400">
+            <span>Total Deudas</span>
+            <Edit3 size={11} className="opacity-0 group-hover:opacity-100 text-rose-400 transition" />
+          </div>
           <p className="text-sm font-bold text-rose-400 mt-1">{formatMoney(summary.totalDebts)}</p>
         </div>
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
@@ -385,12 +478,24 @@ export const DashboardView: React.FC = () => {
           <span className="text-[10px] font-bold uppercase text-slate-400">Utilidad Bruta</span>
           <p className="text-sm font-bold text-cyan-400 mt-1">{formatMoney(summary.grossProfit)}</p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-          <span className="text-[10px] font-bold uppercase text-slate-400">Fondo Emergencia</span>
+        <div
+          onClick={() => openAmountsEditor('accounts')}
+          className="cursor-pointer rounded-xl border border-slate-800 bg-slate-900/60 p-3 hover:border-slate-700 transition group"
+        >
+          <div className="flex justify-between items-center text-[10px] font-bold uppercase text-slate-400">
+            <span>Fondo Emergencia</span>
+            <Edit3 size={11} className="opacity-0 group-hover:opacity-100 text-amber-400 transition" />
+          </div>
           <p className="text-sm font-bold text-amber-400 mt-1">{formatMoney(summary.emergencyFund)}</p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-          <span className="text-[10px] font-bold uppercase text-slate-400">Ingresos Personales</span>
+        <div
+          onClick={() => openAmountsEditor('incomes')}
+          className="cursor-pointer rounded-xl border border-slate-800 bg-slate-900/60 p-3 hover:border-slate-700 transition group"
+        >
+          <div className="flex justify-between items-center text-[10px] font-bold uppercase text-slate-400">
+            <span>Ingresos Personales</span>
+            <Edit3 size={11} className="opacity-0 group-hover:opacity-100 text-emerald-400 transition" />
+          </div>
           <p className="text-sm font-bold text-white mt-1">{formatMoney(summary.personalMonthlyIncome)}</p>
         </div>
       </div>
@@ -468,11 +573,21 @@ export const DashboardView: React.FC = () => {
 
         {/* Spending Breakdown Donut Chart */}
         <div className="rounded-2xl border border-slate-800 bg-navy-900 p-5 shadow-lg flex flex-col justify-between">
-          <div>
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">
-              Distribución de Gastos
-            </h2>
-            <p className="text-xs text-slate-400">Por categorías configuradas</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+                Distribución de Gastos
+              </h2>
+              <p className="text-xs text-slate-400">Por categorías configuradas</p>
+            </div>
+            <button
+              onClick={() => openAmountsEditor('expenses')}
+              className="flex items-center gap-1 rounded-lg bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition"
+              title="Ajustar presupuestos de gastos"
+            >
+              <Edit3 size={12} />
+              <span>Editar Gastos</span>
+            </button>
           </div>
 
           <div className="relative my-4 flex h-48 items-center justify-center">
@@ -570,13 +685,23 @@ export const DashboardView: React.FC = () => {
               </h2>
               <p className="text-xs text-slate-400">Progreso cuantitativo de ahorro y patrimonio</p>
             </div>
-            <button
-              onClick={() => setActiveTab('goals')}
-              className="text-xs font-bold text-emerald-400 hover:underline flex items-center gap-1"
-            >
-              <span>Gestionar metas</span>
-              <ChevronRight size={14} />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => openAmountsEditor('goals')}
+                className="flex items-center gap-1 rounded-lg bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 text-xs font-bold text-amber-300 hover:bg-amber-500/20 transition"
+                title="Editar montos y metas"
+              >
+                <Edit3 size={12} />
+                <span>Editar Metas</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('goals')}
+                className="text-xs font-bold text-emerald-400 hover:underline flex items-center gap-1"
+              >
+                <span>Ver todas</span>
+                <ChevronRight size={14} />
+              </button>
+            </div>
           </div>
 
           <div className="space-y-4">

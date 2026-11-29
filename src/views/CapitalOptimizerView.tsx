@@ -12,6 +12,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
+import { NumericInput } from '../components/ui/NumericInput';
 
 export interface AllocationStrategy {
   name: string;
@@ -111,12 +112,12 @@ export const CapitalOptimizerView: React.FC = () => {
             <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Capital Libre para Asignar:</span>
             <div className="flex items-center gap-2 mt-1">
               <span className="text-2xl font-black text-emerald-400">C$</span>
-              <input
-                type="number"
-                step="1000"
+              <NumericInput
                 value={availableCapital}
-                onChange={(e) => setAvailableCapital(Math.max(1000, Number(e.target.value)))}
-                className="rounded-xl border border-slate-700 bg-navy-950 px-4 py-2 text-2xl font-black text-white font-mono w-56 focus:border-emerald-500 focus:outline-none"
+                onChangeValue={(val) => setAvailableCapital(val)}
+                placeholder="0.00"
+                step="1000"
+                className="rounded-xl border border-slate-700 bg-navy-950 px-4 py-2 text-2xl font-black text-white font-mono w-56 focus:border-emerald-500 focus:outline-none text-right"
               />
             </div>
           </div>
