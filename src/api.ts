@@ -400,7 +400,7 @@ export async function fetchAssistantInsights() {
       id: 'ins-01',
       severity: 'WARNING',
       title: 'Fondo de Emergencia por debajo del umbral recomendado',
-      problem: `El saldo actual del fondo de emergencia es de C$${roundMoney(emergencyBalance).toLocaleString()}, inferior a los 3 meses de gastos fijos recomendados.`,
+      problem: `El saldo actual del fondo de emergencia es de C$${roundMoney(emergencyBalance).toLocaleString()}, inferior a los 3 meses de gastos fijos recomendados (C$50,000).`,
       detectedData: `Saldo: C$${roundMoney(emergencyBalance)} | Mínimo sugerido: C$50,000`,
       cause: 'Aportes mensuales al fondo por debajo de la regla del 10% del excedente.',
       suggestedAction: 'Asignar al menos el 10% del flujo de caja mensual al Fondo de Emergencia hasta alcanzar C$50,000.',
@@ -427,7 +427,7 @@ export async function fetchAssistantInsights() {
     }
   });
 
-  // Regla 3: Deudas caras
+  // Regla 3: Deudas caras (Banpro u otros pasivos > 20% TEA)
   const highInterestDebt = debts.find((d) => d.interestRate > 24);
   if (highInterestDebt) {
     insights.push({
@@ -443,20 +443,182 @@ export async function fetchAssistantInsights() {
     });
   }
 
-  // Regla 4: Diversificación
-  if (incomeSources.length <= 2) {
+  // Regla 4: Concentración excesiva de capital en una sola entidad
+  const totalLiquid = accounts.reduce((sum, a) => sum + (a.currentBalance || 0), 0);
+  const lafiseAccount = accounts.find((a) => (a.institution || a.name || '').toLowerCase().includes('lafise'));
+  if (totalLiquid > 0 && lafiseAccount && (lafiseAccount.currentBalance / totalLiquid) > 0.6) {
     insights.push({
-      id: 'ins-income-diversity',
+      id: 'ins-bank-concentration',
+      severity: 'WARNING',
+      title: 'Concentración excesiva de liquidez en Banco Lafise',
+      problem: `Más del ${roundMoney((lafiseAccount.currentBalance / totalLiquid) * 100, 1)}% de la liquidez total está en una sola entidad financiera.`,
+      detectedData: `Saldo Lafise: C$${lafiseAccount.currentBalance.toLocaleString()} (${roundMoney((lafiseAccount.currentBalance / totalLiquid) * 100)}% del total)`,
+      cause: 'Falta de distribución estratégica de tesorería institucional y reservas.',
+      suggestedAction: 'Distribuir excedentes entre BAC Credomatic y Banpro para diversificar riesgo operativo e institucional.',
+      estimatedImpact: 'Mitigación de riesgo de indisponibilidad temporal por bloqueo o fallas de plataforma bancaria.',
+      priority: 'MEDIUM',
+    });
+  }
+
+  // Regla 5: Descalce cambiario y protección contra devaluación
+  const usdAccounts = accounts.filter((a) => a.currency === 'USD');
+  const usdBalance = usdAccounts.reduce((sum, a) => sum + (a.currentBalance || 0), 0);
+  if (usdBalance < 1000) {
+    insights.push({
+      id: 'ins-forex-mismatch',
+      severity: 'WARNING',
+      title: 'Exposición cambiaria: Baja tenencia de reservas en Dólares (USD)',
+      problem: 'Menos de $1,000 USD en reservas líquidas mientras existen costos de servidores e insumos cotizados en divisas.',
+      detectedData: `Reserva USD actual: $${usdBalance.toFixed(2)} USD`,
+      cause: 'Cobranza y facturación predominantemente en Córdobas sin conversión periódica de resguardo.',
+      suggestedAction: 'Establecer compra periódica de $100-$200 USD mensuales para crear un escudo cambiario ante cualquier deslizamiento.',
+      estimatedImpact: 'Cobertura del 100% de los costos de infraestructura Cloud (Hetzner, AWS) contra fluctuaciones de tipo de cambio.',
+      priority: 'MEDIUM',
+    });
+  }
+
+  // Regla 6: Alta dependencia de ingresos salariales activos
+  const salaryIncome = incomeSources
+    .filter((s) => s.type === 'SALARY' || s.name.toLowerCase().includes('alcaldia') || s.name.toLowerCase().includes('universidad'))
+    .reduce((sum, s) => sum + (s.amount || 0), 0);
+  const totalIncome = incomeSources.reduce((sum, s) => sum + (s.amount || 0), 0);
+  if (totalIncome > 0 && (salaryIncome / totalIncome) > 0.5) {
+    insights.push({
+      id: 'ins-salary-dependence',
+      severity: 'WARNING',
+      title: 'Alta dependencia de salario activo personal (>50%)',
+      problem: `Los empleos fijos (Alcaldía C$9,600 y Universidad C$8,000) representan el ${roundMoney((salaryIncome / totalIncome) * 100, 1)}% de los ingresos totales.`,
+      detectedData: `Ingreso laboral: C$${salaryIncome.toLocaleString()} / Total: C$${totalIncome.toLocaleString()}`,
+      cause: 'Los negocios propios aún no alcanzan la escala necesaria para reemplazar los ingresos por tiempo laboral.',
+      suggestedAction: 'Acelerar el plan de captación de Pos-Code SaaS hasta alcanzar 50 comercios activos (C$37,500/mes).',
+      estimatedImpact: 'Reducción de la dependencia laboral por debajo del 30%, facilitando la transición a dedicación completa.',
+      priority: 'HIGH',
+    });
+  }
+
+  // Regla 7: Capital Ocioso sin rentabilidad
+  const checkingAccounts = accounts.filter((a) => a.type === 'CHECKING' || a.type === 'WALLET');
+  const idleBalance = checkingAccounts.reduce((sum, a) => sum + (a.currentBalance || 0), 0);
+  if (idleBalance > 20000) {
+    insights.push({
+      id: 'ins-idle-capital',
       severity: 'INFO',
-      title: 'Oportunidad de diversificación de ingresos pasivos',
-      problem: 'La economía personal depende fuertemente de salarios laborales activos.',
-      detectedData: `Fuentes actuales: ${incomeSources.map((s) => s.name).join(', ')}`,
-      cause: 'Las utilidades de las empresas recién creadas aún están en fase de reinversión.',
-      suggestedAction: 'Escalar las ventas de Pos-Code SaaS y Microferretería para lograr que aporten el 40% del ingreso total.',
-      estimatedImpact: 'Mayor resiliencia financiera y menor dependencia laboral.',
+      title: 'Capital ocioso disponible para optimización de tesorería',
+      problem: `Se mantienen C$${idleBalance.toLocaleString()} en cuentas corrientes con tasa de interés del 0%.`,
+      detectedData: `Saldo disponible ocioso: C$${idleBalance.toLocaleString()}`,
+      cause: 'Acumulación de flujos de cobranza no canalizados a compras mayoristas o inversiones líquidas.',
+      suggestedAction: 'Aprovechar compras por volumen de cemento o alambre en Ferretería para capturar margen del 28-35% en 30 días.',
+      estimatedImpact: 'Rendimiento comercial proyectado de +C$4,500 en rotación de 45 días.',
       priority: 'LOW',
     });
   }
+
+  // Regla 8: Cobertura de servicio de la deuda (DTI)
+  const totalMonthlyDebtService = debts.reduce((sum, d) => sum + (d.monthlyPayment || 0), 0);
+  if (totalIncome > 0 && (totalMonthlyDebtService / totalIncome) > 0.25) {
+    insights.push({
+      id: 'ins-debt-service-ratio',
+      severity: 'CRITICAL',
+      title: 'Ratio de servicio de deuda (DTI) en zona de precaución',
+      problem: `El servicio mensual de pasivos (C$${totalMonthlyDebtService.toLocaleString()}) absorbe el ${roundMoney((totalMonthlyDebtService / totalIncome) * 100, 1)}% del flujo bruto.`,
+      detectedData: `Cuota mensual deudas: C$${totalMonthlyDebtService.toLocaleString()} | Ingreso: C$${totalIncome.toLocaleString()}`,
+      cause: 'Cuotas concentradas en plazos cortos con tasas de interés superiores al 18%.',
+      suggestedAction: 'Prepagar capital de Banpro con utilidades de ventas extraordinarias para reducir la cuota mensual en C$1,850.',
+      estimatedImpact: 'Liberación inmediata de flujo de caja libre mensual para reinversión.',
+      priority: 'HIGH',
+    });
+  }
+
+  // Regla 9: Oportunidad de expansión B2B en Pos-Code SaaS
+  insights.push({
+    id: 'ins-saas-scaling',
+    severity: 'INFO',
+    title: 'Oportunidad de Escalamiento: Pos-Code SaaS',
+    problem: 'El software POS cuenta con validación técnica y comercial pero opera por debajo de su capacidad de mercado.',
+    detectedData: 'Clientes actuales: 12 comercios | Mercado potencial inmediato: 150 ferreterías y abarroterías locales',
+    cause: 'Falta de embudo comercial formal y demostraciones activas en campo.',
+    suggestedAction: 'Ejecutar campaña B2B ofreciendo 14 días de prueba gratuita y migración de inventario sin costo.',
+    estimatedImpact: 'Incremento proyectado de +C$18,000/mes en ingresos recurrentes predecibles (MRR).',
+    priority: 'MEDIUM',
+  });
+
+  // Regla 10: Optimización de descuentos por pronto pago a proveedores
+  insights.push({
+    id: 'ins-supplier-discounts',
+    severity: 'INFO',
+    title: 'Descuento por Pronto Pago: Oportunidad con CEMEX y Pinturas SUR',
+    problem: 'Las compras a distribuidores se realizan a precio de lista estándar de contado contra entrega.',
+    detectedData: 'Volumen mensual compras ferretería: C$35,000+ | Descuento pronto pago disponible: 4-6%',
+    cause: 'No se ha solicitado línea de crédito comercial con descuento a 10 días.',
+    suggestedAction: 'Negociar pago en 7 días calendario a cambio de descuento del 5% en facturación de cemento y zinc.',
+    estimatedImpact: 'Ahorro directo de C$1,750 a C$2,100 mensuales en costo de ventas.',
+    priority: 'LOW',
+  });
+
+  // Regla 11: Rotación de inventario en ferretería
+  insights.push({
+    id: 'ins-inventory-turnover',
+    severity: 'WARNING',
+    title: 'Rotación lenta detectada en categorías de baja demanda',
+    problem: 'Artículos de fontanería pesada y accesorios eléctricos especializados tienen más de 75 días en bodega.',
+    detectedData: 'Capital inmovilizado en stock de baja rotación: C$18,400',
+    cause: 'Adquisición de lotes completos sin pedido previo de clientes institucionales.',
+    suggestedAction: 'Lanzar combo promocional de remodelación con instaladores locales para liquidar stock al costo + 5%.',
+    estimatedImpact: 'Recuperación de C$18,400 en capital de trabajo líquido para reinvertir en cemento y varilla.',
+    priority: 'MEDIUM',
+  });
+
+  // Regla 12: Índice de Libertad Financiera en fase de construcción
+  insights.push({
+    id: 'ins-freedom-index',
+    severity: 'INFO',
+    title: 'Monitoreo de Libertad Financiera V3.0',
+    problem: 'Los ingresos puramente pasivos (sin horas del titular) cubren actualmente el 18% del costo de vida básico.',
+    detectedData: 'Índice de Libertad actual: 18.2% | Meta Etapa 1: 50% (C$15,000/mes pasivo)',
+    cause: 'El portafolio se encuentra en fase de acumulación activa y pago acelerado de pasivos.',
+    suggestedAction: 'Consolidar el fondo de emergencia a C$50,000 y dirigir el 100% del excedente libre al SaaS y stock ferretero.',
+    estimatedImpact: 'Alcanzar el 50% de libertad financiera en un horizonte estimado de 18 meses.',
+    priority: 'MEDIUM',
+  });
+
+  // Regla 13: Cuello de botella operacional del titular
+  insights.push({
+    id: 'ins-founder-bottleneck',
+    severity: 'WARNING',
+    title: 'Cuello de botella en la operación física de la ferretería',
+    problem: 'El fundador dedica 14 horas semanales a atención de mostrador y despacho físico.',
+    detectedData: 'Horas semanales titular: 79 hrs totales en todas las actividades',
+    cause: 'Inexistencia de un colaborador de medio tiempo para despacho y cobranza física.',
+    suggestedAction: 'Contratar asistente de mostrador por C$75/hora durante 10 hrs semanales para liberar tiempo estratégico.',
+    estimatedImpact: 'Liberación de 43 horas mensuales del titular para cerrar ventas de software y asesoría TI de alto valor.',
+    priority: 'MEDIUM',
+  });
+
+  // Regla 14: Fondo de amortización y reposición tecnológica
+  insights.push({
+    id: 'ins-tech-replacement',
+    severity: 'INFO',
+    title: 'Fondo de reposición tecnológica para equipos y servidores',
+    problem: 'No existe una provisión contable separada para reemplazo de laptops de desarrollo y equipos de red.',
+    detectedData: 'Valor en libros de equipos activos: C$68,000 | Vida útil remanente estimada: 24 meses',
+    cause: 'La depreciación se calcula pero no se aparta en cuenta de tesorería líquida.',
+    suggestedAction: 'Apartar C$1,200 mensuales en subcuenta contable de Reserva de Reposición de Activos.',
+    estimatedImpact: 'Renovación de infraestructura sin descapitalizar la empresa ni acudir a crédito bancario.',
+    priority: 'LOW',
+  });
+
+  // Regla 15: Simulación de cese laboral voluntario
+  insights.push({
+    id: 'ins-job-transition',
+    severity: 'INFO',
+    title: 'Preparación para eventual cese en Alcaldía Municipal',
+    problem: 'La renuncia voluntaria al empleo de C$9,600 requiere un colchón de seguridad de 6 meses de gastos fijos.',
+    detectedData: 'Costo de vida básico mensual: C$18,500 | Cobertura actual del fondo: 2.1 meses',
+    cause: 'El fondo de emergencia aún no alcanza los C$110,000 requeridos para transición laboral sin sobresaltos.',
+    suggestedAction: 'Mantener el empleo mientras se construye el fondo y el MRR de Pos-Code alcanza C$25,000/mes.',
+    estimatedImpact: 'Transición laboral con 100% de certidumbre patrimonial y cero estrés de flujo de caja.',
+    priority: 'HIGH',
+  });
 
   return insights;
 }

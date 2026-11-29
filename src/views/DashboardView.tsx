@@ -16,6 +16,16 @@ import {
   ChevronRight,
   AlertCircle,
   Plus,
+  Compass,
+  Scale,
+  Globe,
+  Percent,
+  Sliders,
+  Clock,
+  Sparkles,
+  Bot,
+  Zap,
+  ShieldAlert,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -70,13 +80,13 @@ export const DashboardView: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black tracking-tight text-white">Centro de Mando Financiero</h1>
-            <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-xs font-bold text-emerald-400 border border-emerald-500/20">
-              En Vivo
+            <h1 className="text-2xl font-black tracking-tight text-white">FinEmpire 360 V3.0</h1>
+            <span className="rounded-md bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 px-2.5 py-0.5 text-xs font-black text-cyan-300 border border-cyan-500/30">
+              FINANCIAL FREEDOM EDITION
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Consolidado patrimonial y empresarial de Nicaragua ({currency})
+            Consolidado patrimonial, tesorería multicapital e inteligencia económica ({currency} · TC: C$36.6243)
           </p>
         </div>
 
@@ -105,6 +115,160 @@ export const DashboardView: React.FC = () => {
             <Plus size={15} />
             <span>Transacción</span>
           </button>
+        </div>
+      </div>
+
+      {/* V3 Fast Navigation Hub */}
+      <div className="rounded-2xl border border-slate-800 bg-navy-900/90 p-3 shadow-lg">
+        <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80 px-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <Sparkles size={13} className="text-cyan-400" />
+            Acceso Rápido a Módulos V3 Financial Freedom
+          </span>
+          <span className="text-[10px] text-cyan-400 font-semibold">12 Módulos Nuevos</span>
+        </div>
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+          <button
+            onClick={() => setActiveTab('capital-control')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 hover:border-cyan-500 hover:text-cyan-300 whitespace-nowrap transition"
+          >
+            <ShieldCheck size={13} className="text-cyan-400" />
+            <span>Control de Capital</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('financial-freedom')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 hover:border-emerald-500 hover:text-emerald-300 whitespace-nowrap transition"
+          >
+            <Compass size={13} className="text-emerald-400" />
+            <span>Libertad Financiera</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('accounting')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 hover:border-purple-500 hover:text-purple-300 whitespace-nowrap transition"
+          >
+            <Scale size={13} className="text-purple-400" />
+            <span>Contabilidad Doble</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('compound-interest')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 hover:border-blue-500 hover:text-blue-300 whitespace-nowrap transition"
+          >
+            <Percent size={13} className="text-blue-400" />
+            <span>Interés Compuesto</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('nicaragua-observatory')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 hover:border-amber-500 hover:text-amber-300 whitespace-nowrap transition"
+          >
+            <Globe size={13} className="text-amber-400" />
+            <span>Observatorio BCN</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('capital-optimizer')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 hover:border-cyan-500 hover:text-cyan-300 whitespace-nowrap transition"
+          >
+            <Sliders size={13} className="text-cyan-400" />
+            <span>Optimizador de Capital</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('productivity')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700/80 text-slate-200 hover:border-indigo-500 hover:text-indigo-300 whitespace-nowrap transition"
+          >
+            <Clock size={13} className="text-indigo-400" />
+            <span>Tiempo y ROTI</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('assistant')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/20 whitespace-nowrap transition"
+          >
+            <Bot size={13} className="text-emerald-400" />
+            <span>Asistente V3 (15 Reglas)</span>
+          </button>
+        </div>
+      </div>
+
+      {/* V3 Financial Freedom & Capital Runway Strategic Bar */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Freedom Index */}
+        <div
+          onClick={() => setActiveTab('financial-freedom')}
+          className="cursor-pointer rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/30 to-navy-900 p-5 shadow-xl hover:border-emerald-500/60 transition"
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-emerald-400 uppercase tracking-wider">
+            <span>Índice Libertad Financiera</span>
+            <Compass size={16} />
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-3xl font-black text-white">18.2%</span>
+            <span className="text-xs text-slate-400">/ Meta 100%</span>
+          </div>
+          <div className="mt-2 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div className="h-full bg-emerald-500" style={{ width: '18.2%' }} />
+          </div>
+          <span className="text-[11px] text-slate-400 mt-2 block">
+            Cubre 18% del costo de vida con ingresos pasivos
+          </span>
+        </div>
+
+        {/* Salary Dependence */}
+        <div
+          onClick={() => setActiveTab('productivity')}
+          className="cursor-pointer rounded-2xl border border-amber-500/30 bg-navy-900 p-5 shadow-xl hover:border-amber-500/60 transition"
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-amber-400 uppercase tracking-wider">
+            <span>Dependencia Salarial</span>
+            <Clock size={16} />
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-3xl font-black text-amber-400">48.6%</span>
+            <span className="text-xs text-slate-400">de ingresos brutos</span>
+          </div>
+          <div className="mt-2 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div className="h-full bg-amber-500" style={{ width: '48.6%' }} />
+          </div>
+          <span className="text-[11px] text-slate-400 mt-2 block">
+            Alcaldía C$9,600 + Docencia C$8,000
+          </span>
+        </div>
+
+        {/* Liquidity Runway Shield */}
+        <div
+          onClick={() => setActiveTab('capital-control')}
+          className="cursor-pointer rounded-2xl border border-cyan-500/30 bg-navy-900 p-5 shadow-xl hover:border-cyan-500/60 transition"
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-cyan-400 uppercase tracking-wider">
+            <span>Escudo de Liquidez</span>
+            <ShieldCheck size={16} />
+          </div>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="text-3xl font-black text-cyan-400">78</span>
+            <span className="text-xs text-slate-400">días de reserva</span>
+          </div>
+          <div className="mt-2 w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div className="h-full bg-cyan-500" style={{ width: '86%' }} />
+          </div>
+          <span className="text-[11px] text-slate-400 mt-2 block">
+            Supervivencia con saldo líquido sin ingresos nuevos
+          </span>
+        </div>
+
+        {/* Risk Semaphore */}
+        <div
+          onClick={() => setActiveTab('assistant')}
+          className="cursor-pointer rounded-2xl border border-slate-800 bg-navy-900 p-5 shadow-xl hover:border-slate-700 transition"
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            <span>Semáforo de Riesgo</span>
+            <ShieldAlert size={16} className="text-amber-400" />
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full bg-amber-400 animate-pulse" />
+            <span className="text-xl font-bold text-white">Nivel Moderado</span>
+          </div>
+          <div className="mt-3 text-[11px] text-slate-400 flex items-center justify-between">
+            <span className="text-rose-400 font-bold">1 Crítico (Banpro 28%)</span>
+            <span className="text-cyan-400 font-bold">15 Reglas Activas →</span>
+          </div>
         </div>
       </div>
 

@@ -4,7 +4,7 @@ import { Sidebar } from './components/layout/Sidebar';
 import { Navbar } from './components/layout/Navbar';
 import { NewTransactionModal } from './components/NewTransactionModal';
 
-// Views
+// Existing V2 Views
 import { DashboardView } from './views/DashboardView';
 import { PersonalFinanceView } from './views/PersonalFinanceView';
 import { AccountsView } from './views/AccountsView';
@@ -26,13 +26,54 @@ import { AssistantView } from './views/AssistantView';
 import { ReportsView } from './views/ReportsView';
 import { SettingsView } from './views/SettingsView';
 
+// New V3 Financial Freedom Views
+import { AccountingView } from './views/AccountingView';
+import { CapitalControlView } from './views/CapitalControlView';
+import { CompoundInterestView } from './views/CompoundInterestView';
+import { FinancialFreedomView } from './views/FinancialFreedomView';
+import { NicaraguaObservatoryView } from './views/NicaraguaObservatoryView';
+import { TradeIntelligenceView } from './views/TradeIntelligenceView';
+import { OpportunityRadarView } from './views/OpportunityRadarView';
+import { SupplierObservatoryView } from './views/SupplierObservatoryView';
+import { CapitalOptimizerView } from './views/CapitalOptimizerView';
+import { SalesCrmView } from './views/SalesCrmView';
+import { MonteCarloView } from './views/MonteCarloView';
+import { ProductivityView } from './views/ProductivityView';
+
 const MainContent: React.FC = () => {
   const { activeTab } = useFinancial();
 
   const renderView = () => {
     switch (activeTab) {
+      // V3 Strategic Centers
       case 'dashboard':
         return <DashboardView />;
+      case 'capital-control':
+        return <CapitalControlView />;
+      case 'financial-freedom':
+        return <FinancialFreedomView />;
+      case 'accounting':
+        return <AccountingView />;
+      case 'compound-interest':
+        return <CompoundInterestView />;
+      case 'nicaragua-observatory':
+        return <NicaraguaObservatoryView />;
+      case 'trade-intelligence':
+        return <TradeIntelligenceView />;
+      case 'opportunity-radar':
+        return <OpportunityRadarView />;
+      case 'supplier-observatory':
+        return <SupplierObservatoryView />;
+      case 'capital-optimizer':
+        return <CapitalOptimizerView />;
+      case 'sales-crm':
+        return <SalesCrmView />;
+      case 'monte-carlo':
+        return <MonteCarloView />;
+      case 'productivity':
+        return <ProductivityView />;
+
+      // Core Financials & Operations
       case 'personal':
         return <PersonalFinanceView />;
       case 'accounts':

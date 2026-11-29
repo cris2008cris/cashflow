@@ -6,6 +6,7 @@ node_modules/
 # Compilación y builds
 dist/
 build/
+backups/
 
 # Carpetas heredadas
 backend/
