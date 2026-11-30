@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0f1d" />
+      <stop offset="100%" stop-color="#0b132b" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background with rounded corners for Android Adaptive Icon -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" stroke="#1e293b" stroke-width="6" />
+
+  <!-- Outer Hexagonal / Shield Accent Glow -->
+  <polygon points="256,48 440,140 440,372 256,464 72,372 72,140" fill="none" stroke="url(#emeraldGrad)" stroke-width="8" opacity="0.4" filter="url(#glow)" />
+  <polygon points="256,60 424,148 424,364 256,452 88,364 88,148" fill="none" stroke="url(#goldGrad)" stroke-width="4" opacity="0.7" />
+
+  <!-- Center Empire / Shield Badge -->
+  <circle cx="256" cy="256" r="140" fill="#0f172a" stroke="url(#emeraldGrad)" stroke-width="6" />
+
+  <!-- Financial Chart Bars Icon -->
+  <rect x="180" y="270" width="28" height="60" rx="6" fill="#10b981" />
+  <rect x="222" y="230" width="28" height="100" rx="6" fill="#34d399" />
+  <rect x="264" y="190" width="28" height="140" rx="6" fill="#fbbf24" />
+  <rect x="306" y="150" width="28" height="180" rx="6" fill="#f59e0b" />
+
+  <!-- Upward Trend Line -->
+  <polyline points="170,280 226,220 268,180 336,130" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" />
+  <polygon points="340,118 350,144 322,134" fill="#ffffff" />
+
+  <!-- Top Crown Accent (FinEmpire) -->
+  <path d="M 216 130 L 256 94 L 296 130 L 284 146 L 228 146 Z" fill="url(#goldGrad)" />
+</svg>

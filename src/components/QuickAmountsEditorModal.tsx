@@ -225,8 +225,8 @@ export const QuickAmountsEditorModal: React.FC<QuickAmountsEditorProps> = ({ isO
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-      <div className="w-full max-w-4xl rounded-2xl border border-slate-700 bg-navy-900 p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-2 sm:p-4">
+      <div className="w-full max-w-4xl rounded-2xl border border-slate-700 bg-navy-900 p-3.5 sm:p-6 shadow-2xl space-y-3 sm:space-y-4 max-h-[95vh] sm:max-h-[92vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2.5">

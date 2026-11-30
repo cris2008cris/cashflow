@@ -1,0 +1,37 @@
+{
+  "short_name": "FinEmpire 360",
+  "name": "FinEmpire 360 — Financial Freedom Edition",
+  "description": "Sistema Integral de Inteligencia Financiera, Control de Capital y Libertad Financiera",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0b132b",
+  "background_color": "#0a0f1d",
+  "scope": "/",
+  "categories": ["finance", "business", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "url": "/",
+      "description": "Ver resumen ejecutivo de capital y flujo de caja"
+    },
+    {
+      "name": "Negocios y Proyecciones",
+      "url": "/?view=businesses",
+      "description": "Control de negocios, inventarios y ventas"
+    },
+    {
+      "name": "Libertad Financiera",
+      "url": "/?view=financial-freedom",
+      "description": "Simulación y progreso hacia la independencia financiera"
+    }
+  ]
+}

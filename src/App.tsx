@@ -2,6 +2,8 @@ import React from 'react';
 import { FinancialProvider, useFinancial } from './context/FinancialContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { Navbar } from './components/layout/Navbar';
+import { BottomNavigation } from './components/layout/BottomNavigation';
+import { MobileDrawer } from './components/layout/MobileDrawer';
 import { NewTransactionModal } from './components/NewTransactionModal';
 import { QuickAmountsEditorModal } from './components/QuickAmountsEditorModal';
 
@@ -121,16 +123,18 @@ const MainContent: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-navy-950 font-sans text-slate-100">
+    <div className="flex h-[100dvh] w-screen overflow-hidden bg-navy-950 font-sans text-slate-100">
       <Sidebar />
+      <MobileDrawer />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Navbar />
-        <main className="flex-1 overflow-y-auto px-6 py-6 lg:px-8">
+        <main className="flex-1 overflow-y-auto px-3 py-4 sm:px-6 sm:py-6 pb-24 lg:pb-8">
           <div className="mx-auto max-w-7xl">
             {renderView()}
           </div>
         </main>
       </div>
+      <BottomNavigation />
       <NewTransactionModal />
       <QuickAmountsEditorModal
         isOpen={isAmountsEditorOpen}

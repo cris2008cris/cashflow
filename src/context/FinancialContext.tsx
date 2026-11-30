@@ -36,6 +36,8 @@ interface FinancialContextType {
   amountsEditorTab: AmountsEditorTab;
   setAmountsEditorTab: (tab: AmountsEditorTab) => void;
   openAmountsEditor: (tab?: AmountsEditorTab) => void;
+  isMobileDrawerOpen: boolean;
+  setIsMobileDrawerOpen: (open: boolean) => void;
 }
 
 const FinancialContext = createContext<FinancialContextType | undefined>(undefined);
@@ -50,6 +52,7 @@ export const FinancialProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [isNewTxModalOpen, setIsNewTxModalOpen] = useState(false);
   const [isAmountsEditorOpen, setIsAmountsEditorOpen] = useState(false);
   const [amountsEditorTab, setAmountsEditorTab] = useState<AmountsEditorTab>('accounts');
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
 
   const openAmountsEditor = (tab?: AmountsEditorTab) => {
     if (tab) setAmountsEditorTab(tab);
@@ -111,6 +114,8 @@ export const FinancialProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         amountsEditorTab,
         setAmountsEditorTab,
         openAmountsEditor,
+        isMobileDrawerOpen,
+        setIsMobileDrawerOpen,
       }}
     >
       {children}
